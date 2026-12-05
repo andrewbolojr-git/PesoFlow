@@ -1,0 +1,4928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>PesoFlow — Offline Accounts, 50/25/15/10 Budget &amp; SPayLater PWA</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS, RESET & STRICT OVERLAY GUARDS
+       ========================================================================== */
+    :root {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-hover: #e2e8f0;
+
+      --border-light: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent-primary: #0f172a;
+      --accent-primary-hover: #1e293b;
+      --accent-blue: #2563eb;
+      --accent-blue-soft: #eff6ff;
+      --accent-blue-border: #bfdbfe;
+
+      --emerald: #10b981;
+      --emerald-dark: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --amber: #f59e0b;
+      --amber-dark: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --rose: #ef4444;
+      --rose-dark: #b91c1c;
+      --rose-soft: #fef2f2;
+      --rose-border: #fecaca;
+
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --violet-border: #ddd6fe;
+
+      --cyan: #0891b2;
+      --cyan-soft: #ecfeff;
+      --cyan-border: #a5f3fc;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --nav-mobile-height: 68px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      color: var(--text-primary);
+      background: var(--bg-app);
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      padding-bottom: calc(var(--nav-mobile-height) + env(safe-area-inset-bottom, 12px) + 20px);
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 920px) {
+      body {
+        padding-bottom: 40px;
+      }
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.9375rem;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+      touch-action: manipulation;
+    }
+
+    svg.icon {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       2. TOP BACKUP STRIP, STICKY CYCLE SWITCHER & NAVIGATION
+       ========================================================================== */
+    .utility-strip {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 8px 16px;
+    }
+
+    .utility-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      background: var(--text-primary);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .offline-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .networth-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .networth-pill:hover {
+      background: var(--bg-hover);
+    }
+
+    .networth-pill strong {
+      color: var(--text-primary);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .backup-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-utility {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-utility:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-utility.danger:hover {
+      background: var(--rose-soft);
+      color: var(--rose-dark);
+      border-color: var(--rose-border);
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 10px 16px;
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 920px) {
+      .header-inner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .cycle-switcher {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 4px;
+    }
+
+    @media (min-width: 920px) {
+      .cycle-switcher {
+        min-width: 340px;
+      }
+    }
+
+    .btn-cycle-step {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .btn-cycle-step:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .cycle-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .cycle-month-input {
+      min-height: 40px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .cycle-month-input:hover,
+    .cycle-month-input:focus {
+      background: var(--bg-surface);
+      border-color: var(--border-light);
+      outline: none;
+    }
+
+    .btn-today {
+      min-height: 32px;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      border: 1px solid var(--accent-blue-border);
+    }
+
+    .desktop-nav {
+      display: none;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    @media (min-width: 920px) {
+      .desktop-nav {
+        display: flex;
+      }
+    }
+
+    .desktop-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .desktop-nav-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-light);
+    }
+
+    .mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-light);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    @media (min-width: 920px) {
+      .mobile-bottom-nav {
+        display: none;
+      }
+    }
+
+    .mobile-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 54px;
+      border-radius: var(--radius-sm);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .mobile-nav-btn.active {
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+    }
+
+    /* ==========================================================================
+       3. LAYOUT, CARDS, KPI GRIDS & BUCKET BARS
+       ========================================================================== */
+    .main-container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .spa-view {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 20px;
+      }
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 840px) {
+      .kpi-grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .kpi-grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .stat-val {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    @media (min-width: 640px) {
+      .stat-val {
+        font-size: 1.28rem;
+      }
+    }
+
+    .stat-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .text-emerald { color: var(--emerald-dark); }
+    .text-rose { color: var(--rose-dark); }
+    .text-amber { color: var(--amber-dark); }
+    .text-violet { color: var(--violet); }
+    .text-blue { color: var(--accent-blue); }
+    .text-slate { color: var(--text-primary); }
+
+    /* Dynamic 50/25/15/10 Allocation Bars */
+    .buckets-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .buckets-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .bucket-card {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .bucket-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bucket-pct {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+    }
+
+    .bucket-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-green { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid var(--emerald-border); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber-dark); border: 1px solid var(--amber-border); }
+    .pill-red   { background: var(--rose-soft); color: var(--rose-dark); border: 1px solid var(--rose-border); }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--border-light);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.22s ease, background-color 0.22s ease;
+    }
+
+    .bucket-figures {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.81rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       4. ULTRA-FAST QUICK LOGGER, SUB-CATEGORY PILLS & SHARED SPLIT UI
+       ========================================================================== */
+    .quick-logger-card {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+    }
+
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .seg-btn.active-out {
+      background: var(--bg-surface);
+      color: var(--rose-dark);
+      border: 1px solid var(--rose-border);
+    }
+
+    .seg-btn.active-in {
+      background: var(--bg-surface);
+      color: var(--emerald-dark);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .hero-amount-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-peso {
+      position: absolute;
+      left: 14px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .hero-amount-input {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 14px 10px 36px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      font-size: 1.3rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .hero-amount-input:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    .pill-grid-subcat {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .subcat-pill {
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .subcat-pill:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .subcat-pill.active {
+      background: var(--text-primary);
+      color: #ffffff;
+      border-color: var(--text-primary);
+    }
+
+    .bucket-override-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    @media (min-width: 560px) {
+      .bucket-override-row {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .bucket-chip {
+      min-height: 38px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--border-light);
+      background: var(--bg-app);
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .bucket-chip.active-needs   { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+    .bucket-chip.active-wants   { background: #fdf4ff; color: #a21caf; border-color: #e879f9; }
+    .bucket-chip.active-savings { background: var(--emerald-soft); color: var(--emerald-dark); border-color: var(--emerald-border); }
+    .bucket-chip.active-debt    { background: var(--amber-soft); color: var(--amber-dark); border-color: var(--amber-border); }
+
+    .compact-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .btn-link-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.77rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+    }
+
+    .btn-link-toggle.active {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      border-color: var(--accent-blue-border);
+    }
+
+    .shared-drawer {
+      background: var(--cyan-soft);
+      border: 1px solid var(--cyan-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .preset-chip.active {
+      background: var(--cyan);
+      color: #ffffff;
+      border-color: var(--cyan);
+    }
+
+    .shared-live-preview {
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border: 1px solid var(--cyan-border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .person-card {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-app);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .person-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .person-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .person-owe-total {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .person-settle-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .badge-shared {
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border-color: var(--cyan-border);
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 540px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .req { color: var(--rose); }
+
+    .input-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .input-control:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    .peso-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .peso-prefix {
+      position: absolute;
+      left: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .peso-wrap .input-control {
+      padding-left: 30px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .warn-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-dark);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--bg-app);
+      min-height: 46px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .check-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.93rem;
+      color: #ffffff;
+      background: var(--accent-primary);
+    }
+
+    .btn-primary:hover { background: var(--accent-primary-hover); }
+    .btn-emerald { background: var(--emerald-dark); }
+    .btn-emerald:hover { background: #065f46; }
+    .btn-rose { background: #be123c; }
+    .btn-rose:hover { background: #9f1239; }
+    .btn-blue { background: var(--accent-blue); }
+    .btn-blue:hover { background: #1d4ed8; }
+
+    .btn-inline {
+      width: auto;
+      min-height: 40px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+    }
+
+    /* ==========================================================================
+       5. ACCOUNTS CARDS, FILTERS, LISTS & CHARTS
+       ========================================================================== */
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.79rem;
+      font-weight: 600;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .filter-pill.active {
+      background: var(--text-primary);
+      color: #ffffff;
+      border-color: var(--text-primary);
+    }
+
+    .select-compact {
+      min-height: 36px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-size: 0.81rem;
+      font-weight: 600;
+    }
+
+    .accounts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .accounts-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 980px) {
+      .accounts-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .wallet-card {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wallet-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .wallet-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .wallet-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .wallet-name {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .wallet-type {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+    }
+
+    .wallet-bal-box {
+      background: var(--bg-app);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .wallet-bal-val {
+      font-size: 1.24rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .wallet-actions {
+      display: flex;
+      gap: 6px;
+      border-top: 1px solid var(--border-light);
+      padding-top: 10px;
+    }
+
+    .btn-sm {
+      flex: 1;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+    }
+
+    .btn-sm:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .btn-sm.danger:hover {
+      background: var(--rose-soft);
+      color: var(--rose-dark);
+      border-color: var(--rose-border);
+    }
+
+    canvas.dist-bar-canvas {
+      display: block;
+      width: 100%;
+      height: 48px;
+    }
+
+    .dist-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .dist-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-app);
+      border: 1px solid var(--border-light);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Transaction & Loan Lists */
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 4px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .tx-item:last-child {
+      border-bottom: none;
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tx-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.84rem;
+      flex-shrink: 0;
+    }
+
+    .tx-icon.in   { background: var(--emerald-soft); color: var(--emerald-dark); border: 1px solid var(--emerald-border); }
+    .tx-icon.out  { background: var(--rose-soft); color: var(--rose-dark); border: 1px solid var(--rose-border); }
+    .tx-icon.xfer { background: var(--cyan-soft); color: var(--cyan); border: 1px solid var(--cyan-border); }
+    .tx-icon.spay { background: var(--violet-soft); color: var(--violet); border: 1px solid var(--violet-border); }
+
+    .tx-desc {
+      font-weight: 600;
+      font-size: 0.92rem;
+      word-break: break-word;
+    }
+
+    .tx-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 0.7rem;
+      font-weight: 600;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .badge-wallet { background: var(--bg-surface); border-color: var(--border-strong); color: var(--text-primary); }
+    .badge-needs { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .badge-wants { background: #fdf4ff; color: #a21caf; border-color: #f5d0fe; }
+    .badge-savings { background: var(--emerald-soft); color: var(--emerald-dark); border-color: var(--emerald-border); }
+    .badge-debt { background: var(--amber-soft); color: var(--amber-dark); border-color: var(--amber-border); }
+    .badge-loan { background: var(--violet-soft); color: var(--violet); border-color: var(--violet-border); }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-weight: 700;
+      font-size: 0.94rem;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .btn-del {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+    }
+
+    .btn-del:hover {
+      background: var(--rose-soft);
+      color: var(--rose-dark);
+      border-color: var(--rose-border);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 16px;
+      color: var(--text-muted);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-app);
+      font-size: 0.86rem;
+    }
+
+    /* Charts & SPayLater */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .charts-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    canvas.chart-canvas {
+      display: block;
+      width: 100%;
+      height: 250px;
+    }
+
+    .legend-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-app);
+      border: 1px solid var(--border-light);
+      font-size: 0.81rem;
+    }
+
+    .spay-preview {
+      background: var(--violet-soft);
+      border: 1px solid var(--violet-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .plan-card {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .plan-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .sched-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 8px;
+    }
+
+    .sched-chip {
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .sched-chip.active-cycle {
+      border-color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+    }
+
+    .sched-chip.paid-chip {
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft);
+    }
+
+    .sched-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sched-select {
+      flex: 1;
+      min-width: 0;
+      min-height: 34px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-size: 0.73rem;
+      font-weight: 600;
+    }
+
+    .btn-paid-toggle {
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+
+    .btn-paid-toggle.is-paid {
+      background: var(--emerald-dark);
+      color: #ffffff;
+      border-color: var(--emerald-dark);
+    }
+
+    /* ==========================================================================
+       6. SAFE NON-BLOCKING TOASTS & STRICTLY HIDDEN MODALS
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: calc(var(--nav-mobile-height) + 16px);
+      right: 16px;
+      left: 16px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none !important;
+    }
+
+    @media (min-width: 920px) {
+      .toast-container {
+        bottom: 24px;
+        left: auto;
+        align-items: flex-end;
+      }
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--text-primary);
+      color: #ffffff;
+      padding: 10px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      max-width: 400px;
+      border: 1px solid #334155;
+    }
+
+    .toast.error {
+      background: var(--rose-dark);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      max-width: 460px;
+      width: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+    }
+
+    .swatch-btn.selected {
+      border-color: var(--text-primary);
+      transform: scale(1.1);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-modal {
+      min-height: 40px;
+      padding: 8px 15px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.86rem;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+    }
+
+    .btn-modal.primary {
+      background: var(--accent-primary);
+      color: #ffffff;
+      border-color: var(--accent-primary);
+    }
+
+    .btn-modal.danger {
+      background: var(--rose);
+      color: #ffffff;
+      border-color: var(--rose);
+    }
+
+    /* ==========================================================================
+       7. UPGRADES: CLOUD SYNC PILL, 3-MODE QUICK LOGGER & INLINE EDIT ACTIONS
+       ========================================================================== */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 30px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sync-pill:hover { filter: brightness(0.97); }
+    .sync-pill.synced  { background: var(--emerald-soft); color: var(--emerald-dark); border-color: var(--emerald-border); }
+    .sync-pill.syncing { background: var(--accent-blue-soft); color: var(--accent-blue); border-color: var(--accent-blue-border); }
+    .sync-pill.pending { background: var(--amber-soft); color: var(--amber-dark); border-color: var(--amber-border); }
+    .sync-pill.error   { background: var(--rose-soft); color: var(--rose-dark); border-color: var(--rose-border); }
+
+    /* Upgrade .seg-toggle from 2 columns to 3 columns */
+    .seg-toggle {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .seg-btn.active-xfer {
+      background: var(--bg-surface);
+      color: var(--cyan);
+      border: 1px solid var(--cyan-border);
+    }
+
+    .btn-cyan {
+      background: var(--cyan);
+    }
+    .btn-cyan:hover {
+      background: #0e7490;
+    }
+
+    .btn-edit {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+    }
+    .btn-edit:hover {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      border-color: var(--accent-blue-border);
+    }
+
+    .tx-actions-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP UTILITY & BACKUP BAR -->
+  <div class="utility-strip">
+    <div class="utility-inner">
+      <div class="brand-cluster">
+        <div class="brand">
+          <span class="brand-badge">₱</span>
+          <span>PesoFlow</span>
+          <button type="button" class="sync-pill" id="btnSyncStatus" title="Configure Google Sheets Cloud Sync">
+            <span id="syncStatusDot">●</span>
+            <span id="syncStatusText">Local Only</span>
+          </button>
+        </div>
+        <button type="button" class="networth-pill" id="btnHeaderNetWorth" title="Jump to Accounts &amp; Wallets">
+          <span>Net Worth:</span>
+          <strong id="headerNetWorthVal">₱0.00</strong>
+        </button>
+      </div>
+
+      <div class="backup-actions">
+        <button type="button" class="btn-utility" id="btnExportJson">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Export JSON</span>
+        </button>
+        <button type="button" class="btn-utility" id="btnImportJson">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Import JSON</span>
+        </button>
+        <input type="file" id="fileImportInput" class="hidden" accept=".json,application/json" />
+        <button type="button" class="btn-utility danger" id="btnResetAll">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STICKY MONTHLY CYCLE SWITCHER & DESKTOP NAVIGATION -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="cycle-switcher">
+        <button type="button" class="btn-cycle-step" id="btnPrevMonth" aria-label="Previous Month">
+          <svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="cycle-center">
+          <input type="month" id="cycleMonthPicker" class="cycle-month-input" aria-label="Select Month and Year" />
+          <button type="button" class="btn-today" id="btnTodayMonth">Today</button>
+        </div>
+        <button type="button" class="btn-cycle-step" id="btnNextMonth" aria-label="Next Month">
+          <svg class="icon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Desktop Navigation">
+        <button type="button" class="desktop-nav-btn active" data-nav-view="cashflow">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Cash Flow</span>
+        </button>
+        <button type="button" class="desktop-nav-btn" data-nav-view="accounts">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>
+          <span>Accounts</span>
+        </button>
+        <button type="button" class="desktop-nav-btn" data-nav-view="overview">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Budget Overview</span>
+        </button>
+        <button type="button" class="desktop-nav-btn" data-nav-view="loans">
+          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Loans</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-container">
+
+    <!-- ======================================================================
+         VIEW 1: CASH FLOW & ULTRA-FAST TOP QUICK-LOGGER
+         ====================================================================== -->
+    <section id="view-cashflow" class="spa-view">
+
+      <!-- 1. ULTRA-FAST TOP QUICK-LOGGER -->
+      <div class="card quick-logger-card">
+        <div class="seg-toggle" role="tablist" aria-label="Quick Log Mode">
+          <button type="button" class="seg-btn active-out" id="btnModeOut">− Money Out</button>
+          <button type="button" class="seg-btn" id="btnModeIn">+ Money In</button>
+          <button type="button" class="seg-btn" id="btnModeXfer">⇄ Transfer</button>
+        </div>
+
+        <!-- MONEY OUT QUICK FORM (DEFAULT) -->
+        <form id="formMoneyOut" class="form-stack">
+          <div class="grid-2">
+            <div class="field">
+              <label for="outAmount">Amount (PHP) <span class="req">*</span></label>
+              <div class="hero-amount-wrap">
+                <span class="hero-peso">₱</span>
+                <input type="number" id="outAmount" class="hero-amount-input" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required />
+              </div>
+            </div>
+            <div class="field">
+              <label for="outAccount">Pay From Wallet <span class="req">*</span></label>
+              <select id="outAccount" class="input-control" style="min-height:52px;font-weight:600;" required></select>
+            </div>
+          </div>
+
+          <div id="outWarnBanner" class="warn-banner hidden"></div>
+
+          <div class="field">
+            <label>Sub-Category (1-Tap) <span class="req">*</span></label>
+            <input type="hidden" id="outSubcategory" value="Food" />
+            <div id="outSubcatPills" class="pill-grid-subcat"></div>
+          </div>
+
+          <div class="field">
+            <label>50/25/15/10 Budget Bucket <span style="font-weight:400;color:var(--text-muted);">(Auto-selected · Tap to override)</span></label>
+            <input type="hidden" id="outBucket" value="needs" />
+            <div class="bucket-override-row" id="outBucketPills">
+              <button type="button" class="bucket-chip active-needs" data-pick-bucket="needs">Needs (50%)</button>
+              <button type="button" class="bucket-chip" data-pick-bucket="wants">Wants (25%)</button>
+              <button type="button" class="bucket-chip" data-pick-bucket="savings">Savings (15%)</button>
+              <button type="button" class="bucket-chip" data-pick-bucket="debt">Debt / Loans (10%)</button>
+            </div>
+          </div>
+
+          <!-- Compact Toggles Row: Shared Expense, Loan Tag, Date/Note -->
+          <div class="compact-meta-bar">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="btn-link-toggle" id="btnToggleShared">👥 Shared Expense</button>
+              <button type="button" class="btn-link-toggle" id="btnToggleLoanTag">🏷️ Tag as Loan</button>
+              <input type="checkbox" id="outIsShared" class="hidden" />
+              <input type="checkbox" id="outIsLoan" class="hidden" />
+            </div>
+            <button type="button" class="btn-link-toggle" id="btnToggleOutDetails">
+              <span id="outDetailsSummary">📅 Today · Optional Note</span>
+            </button>
+          </div>
+
+          <!-- Collapsible Date & Optional Note -->
+          <div id="outDetailsDrawer" class="grid-2 hidden">
+            <div class="field">
+              <label for="outDate">Date</label>
+              <input type="date" id="outDate" class="input-control" required />
+            </div>
+            <div class="field">
+              <label for="outDesc">Note / Description (Optional)</label>
+              <input type="text" id="outDesc" class="input-control" maxlength="90" placeholder="Defaults to Sub-Category if blank" />
+            </div>
+          </div>
+
+          <!-- Inline Shared Expense Split Drawer -->
+          <div id="sharedSplitDrawer" class="shared-drawer hidden">
+            <div class="grid-2">
+              <div class="field">
+                <label for="sharedPersonInput">Other Person's Name <span class="req">*</span></label>
+                <input type="text" id="sharedPersonInput" list="sharedPartnersDatalist" class="input-control" maxlength="50" placeholder="e.g., Partner / Alex" />
+                <datalist id="sharedPartnersDatalist"></datalist>
+                <div id="sharedSavedPeopleChips" class="preset-chips"></div>
+              </div>
+              <div class="field">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <label for="sharedMyPct" id="sharedMyShareLabel">My Share (%)</label>
+                  <div class="preset-chips" id="sharedModeToggle">
+                    <button type="button" class="preset-chip active" data-share-mode="pct" style="min-height:26px;padding:2px 8px;font-size:0.7rem;">% Share</button>
+                    <button type="button" class="preset-chip" data-share-mode="php" style="min-height:26px;padding:2px 8px;font-size:0.7rem;">₱ Amount</button>
+                  </div>
+                </div>
+                <input type="hidden" id="sharedSplitMode" value="pct" />
+                <div id="sharedPctWrap">
+                  <input type="number" id="sharedMyPct" class="input-control" min="0" max="99.9" step="0.1" value="50" />
+                </div>
+                <div id="sharedAmtWrap" class="peso-wrap hidden">
+                  <span class="peso-prefix">₱</span>
+                  <input type="number" id="sharedMyAmt" class="input-control" min="0" step="0.01" placeholder="0.00" />
+                </div>
+                <div class="preset-chips" id="sharedPctPresets">
+                  <button type="button" class="preset-chip active" data-share-pct="50">50 / 50</button>
+                  <button type="button" class="preset-chip" data-share-pct="0">0% Mine (100% Theirs)</button>
+                  <button type="button" class="preset-chip" data-share-pct="custom">Custom</button>
+                </div>
+              </div>
+            </div>
+            <div id="sharedLivePreview" class="shared-live-preview">
+              Deducted from wallet: ₱0.00 · My Share: ₱0.00 · Partner's Share: ₱0.00
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary btn-rose">− Log Money Out (Enter)</button>
+        </form>
+
+        <!-- MONEY IN QUICK FORM -->
+        <form id="formMoneyIn" class="form-stack hidden">
+          <div class="grid-2">
+            <div class="field">
+              <label for="inAmount">Amount (PHP) <span class="req">*</span></label>
+              <div class="hero-amount-wrap">
+                <span class="hero-peso">₱</span>
+                <input type="number" id="inAmount" class="hero-amount-input" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required />
+              </div>
+            </div>
+            <div class="field">
+              <label for="inAccount">Deposit To Wallet <span class="req">*</span></label>
+              <select id="inAccount" class="input-control" style="min-height:52px;font-weight:600;" required></select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Source (1-Tap)</label>
+            <input type="hidden" id="inSource" value="Salary" />
+            <div class="pill-grid-subcat" id="inSourcePills">
+              <button type="button" class="subcat-pill active" data-in-src="Salary">Salary</button>
+              <button type="button" class="subcat-pill" data-in-src="Service Fee">Service Fee</button>
+              <button type="button" class="subcat-pill" data-in-src="Loan Payment">Loan Payment</button>
+              <button type="button" class="subcat-pill" data-in-src="Investment Return">Investment Return</button>
+              <button type="button" class="subcat-pill" data-in-src="Other">Other</button>
+            </div>
+          </div>
+
+          <div class="compact-meta-bar">
+            <span class="section-subtitle">Adds to wallet &amp; scales 50/25/15/10 targets</span>
+            <button type="button" class="btn-link-toggle" id="btnToggleInDetails">
+              <span id="inDetailsSummary">📅 Today · Optional Note</span>
+            </button>
+          </div>
+
+          <div id="inDetailsDrawer" class="grid-2 hidden">
+            <div class="field">
+              <label for="inDate">Date</label>
+              <input type="date" id="inDate" class="input-control" required />
+            </div>
+            <div class="field">
+              <label for="inDesc">Note / Description (Optional)</label>
+              <input type="text" id="inDesc" class="input-control" maxlength="90" placeholder="Defaults to Source if blank" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary btn-emerald">+ Log Money In (Enter)</button>
+        </form>
+
+        <!-- UNIFIED TRANSFER QUICK FORM -->
+        <form id="formTransfer" class="form-stack hidden">
+          <div class="field">
+            <label for="xferAmount">Transfer Amount (PHP) <span class="req">*</span></label>
+            <div class="hero-amount-wrap">
+              <span class="hero-peso">₱</span>
+              <input type="number" id="xferAmount" class="hero-amount-input" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="xferFrom">From Wallet <span class="req">*</span></label>
+              <select id="xferFrom" class="input-control" style="min-height:48px;font-weight:600;" required></select>
+            </div>
+            <div class="field">
+              <label for="xferTo">To Wallet <span class="req">*</span></label>
+              <select id="xferTo" class="input-control" style="min-height:48px;font-weight:600;" required></select>
+            </div>
+          </div>
+
+          <div id="xferWarnBanner" class="warn-banner hidden"></div>
+
+          <div class="compact-meta-bar">
+            <button type="button" class="btn-link-toggle" id="btnToggleXferSavings">🎯 Count toward 15% Savings</button>
+            <input type="checkbox" id="xferCountSavings" class="hidden" />
+            <button type="button" class="btn-link-toggle" id="btnToggleXferDetails">
+              <span id="xferDetailsSummary">📅 Today · ₱0 Fee · Optional Note</span>
+            </button>
+          </div>
+
+          <div id="xferDetailsDrawer" class="grid-3 hidden">
+            <div class="field">
+              <label for="xferDate">Date</label>
+              <input type="date" id="xferDate" class="input-control" required />
+            </div>
+            <div class="field">
+              <label for="xferFee">Transfer Fee (Optional)</label>
+              <div class="peso-wrap">
+                <span class="peso-prefix">₱</span>
+                <input type="number" id="xferFee" class="input-control" min="0" step="0.01" value="0" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="xferNote">Note (Optional)</label>
+              <input type="text" id="xferNote" class="input-control" maxlength="80" placeholder="e.g., Cash-in / Savings" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary btn-cyan">⇄ Complete Transfer (Enter)</button>
+        </form>
+      </div>
+
+      <!-- 2. DYNAMIC 50/25/15/10 ALLOCATION BARS -->
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Dynamic 50 / 25 / 15 / 10 Allocation</h2>
+            <p class="section-subtitle" id="bucketSubtitle">Target limits auto-scale from this month's Total Money In.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <span class="badge" style="background:var(--emerald-soft);color:var(--emerald-dark);border-color:var(--emerald-border);">In: <strong id="cfStatIn" style="margin-left:3px;">₱0.00</strong></span>
+            <span class="badge" style="background:var(--rose-soft);color:var(--rose-dark);border-color:var(--rose-border);">Out: <strong id="cfStatOut" style="margin-left:3px;">₱0.00</strong></span>
+            <span class="badge" style="background:var(--bg-subtle);color:var(--text-primary);border-color:var(--border-strong);">Net: <strong id="cfStatNet" style="margin-left:3px;">₱0.00</strong></span>
+          </div>
+        </div>
+        <div class="buckets-grid" id="bucketsGrid"></div>
+      </div>
+
+      <!-- 3. MONTHLY TRANSACTION HISTORY -->
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h3 class="section-title">Monthly Transaction History</h3>
+            <p class="section-subtitle" id="txHistorySubtitle">Income, expenses, transfers &amp; active installments</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <select id="txAccountFilter" class="select-compact" aria-label="Filter by Wallet">
+              <option value="all">All Accounts</option>
+            </select>
+            <div class="filter-pills" id="txTypeFilterGroup">
+              <button type="button" class="filter-pill active" data-tx-filter="all">All</button>
+              <button type="button" class="filter-pill" data-tx-filter="in">In</button>
+              <button type="button" class="filter-pill" data-tx-filter="out">Out</button>
+              <button type="button" class="filter-pill" data-tx-filter="transfer">Transfers</button>
+            </div>
+          </div>
+        </div>
+        <div id="txListContainer" class="tx-list"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: ACCOUNTS & WALLETS
+         ====================================================================== -->
+    <section id="view-accounts" class="spa-view hidden">
+      <div class="kpi-grid-3">
+        <div class="stat-box">
+          <div class="stat-label">Total Net Worth</div>
+          <div class="stat-val text-slate" id="accKpiNetWorth">₱0.00</div>
+          <div class="stat-note" id="accKpiCountNote">Across 5 accounts</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Liquid Cash &amp; Banks</div>
+          <div class="stat-val text-emerald" id="accKpiLiquid">₱0.00</div>
+          <div class="stat-note">Cash, E-Wallets, Digital Banks &amp; Savings</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Investments</div>
+          <div class="stat-val text-violet" id="accKpiInvest">₱0.00</div>
+          <div class="stat-note" id="accKpiInvestShare">0.0% of portfolio</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Balance Distribution</h2>
+            <p class="section-subtitle">Positive account balances grouped by wallet type</p>
+          </div>
+          <button type="button" class="btn-primary btn-inline" id="btnOpenAddAccount">+ Add Account</button>
+        </div>
+        <canvas id="canvasAccountsDist" class="dist-bar-canvas"></canvas>
+        <div id="accountsDistPills" class="dist-pills"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h3 class="section-title">Wallets, Banks &amp; Portfolios</h3>
+            <p class="section-subtitle" id="accountsFlowSubtitle">Live balances update automatically on Money In/Out, Transfers &amp; Paid SPayLater</p>
+          </div>
+          <div class="filter-pills" id="accTypeFilterGroup">
+            <button type="button" class="filter-pill active" data-acc-type="all">All</button>
+            <button type="button" class="filter-pill" data-acc-type="Cash">Cash</button>
+            <button type="button" class="filter-pill" data-acc-type="E-Wallet">E-Wallet</button>
+            <button type="button" class="filter-pill" data-acc-type="Digital Bank">Digital Bank</button>
+            <button type="button" class="filter-pill" data-acc-type="Savings">Savings</button>
+            <button type="button" class="filter-pill" data-acc-type="Investment">Investment</button>
+          </div>
+        </div>
+        <div id="accountsGrid" class="accounts-grid"></div>
+      </div>
+
+    </section>
+
+    <!-- ======================================================================
+         VIEW 3: BUDGET OVERVIEW (NATIVE HIGH-DPI CANVAS CHARTS)
+         ====================================================================== -->
+    <section id="view-overview" class="spa-view hidden">
+      <div class="kpi-grid-4">
+        <div class="stat-box">
+          <div class="stat-label">Money In</div>
+          <div class="stat-val text-emerald" id="ovKpiIn">₱0.00</div>
+          <div class="stat-note" id="ovKpiInNote">Selected month</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Money Out</div>
+          <div class="stat-val text-rose" id="ovKpiOut">₱0.00</div>
+          <div class="stat-note" id="ovKpiOutNote">Expenses + due installments</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Net Cash Flow</div>
+          <div class="stat-val text-slate" id="ovKpiNet">₱0.00</div>
+          <div class="stat-note">Money In minus Money Out</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Savings Rate</div>
+          <div class="stat-val text-emerald" id="ovKpiSavings">0.0%</div>
+          <div class="stat-note" id="ovKpiSavingsNote">Target: 15.0%</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Expense Breakdown</h2>
+              <p class="section-subtitle">Selected month outflows &amp; active SPayLater</p>
+            </div>
+            <div class="filter-pills" id="donutModeGroup">
+              <button type="button" class="filter-pill active" data-donut-mode="bucket">Bucket</button>
+              <button type="button" class="filter-pill" data-donut-mode="subcategory">Sub-category</button>
+              <button type="button" class="filter-pill" data-donut-mode="account">Wallet</button>
+            </div>
+          </div>
+          <canvas id="canvasDonut" class="chart-canvas"></canvas>
+          <div id="donutEmpty" class="empty-state hidden">No spending logged for this month yet.</div>
+          <div id="donutLegend" class="legend-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">50/25/15/10 Target vs. Actual</h2>
+              <p class="section-subtitle">Dynamic Peso limits vs. actual monthly allocation</p>
+            </div>
+          </div>
+          <canvas id="canvasTargetBar" class="chart-canvas"></canvas>
+          <div id="targetBarLegend" class="legend-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 4: LOANS, SHARED EXPENSES & SPAYLATER TRACKER
+         ====================================================================== -->
+    <section id="view-loans" class="spa-view hidden">
+
+      <!-- DEDICATED SHARED EXPENSES (SPLIT RECEIVABLES) SECTION -->
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Shared Expenses (Split Receivables)</h2>
+            <p class="section-subtitle">Unpaid portions grouped by person · Marking Paid adds reimbursement straight into your chosen wallet</p>
+          </div>
+          <button type="button" class="btn-link-toggle" id="btnToggleSettledShared">Settled History (0)</button>
+        </div>
+        <div id="sharedReceivablesList"></div>
+        <div id="sharedSettledDrawer" class="hidden" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border-strong);">
+          <h4 class="stat-label" style="margin-bottom:8px;">Settled Reimbursements (Click Undo to revert)</h4>
+          <div id="sharedSettledList" class="tx-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">SPayLater Installment Scheduler</h2>
+            <p class="section-subtitle">Counts only the active month's installment in Cash Flow; deducts from wallet when marked Paid</p>
+          </div>
+        </div>
+        <form id="formSpay" class="form-stack">
+          <div class="grid-2">
+            <div class="field">
+              <label for="spayItem">Item Name <span class="req">*</span></label>
+              <input type="text" id="spayItem" class="input-control" maxlength="90" placeholder="e.g., Office Monitor / Appliance" required />
+            </div>
+            <div class="field">
+              <label for="spayBucket">Budget Bucket <span class="req">*</span></label>
+              <select id="spayBucket" class="input-control" required>
+                <option value="needs">Needs (50%)</option>
+                <option value="wants" selected>Wants (25%)</option>
+                <option value="savings">Savings (15%)</option>
+                <option value="debt">Debt / Loans (10%)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="spayPrincipal">Principal Amount (PHP) <span class="req">*</span></label>
+              <div class="peso-wrap">
+                <span class="peso-prefix">₱</span>
+                <input type="number" id="spayPrincipal" class="input-control" min="1" step="0.01" placeholder="0.00" required />
+              </div>
+            </div>
+            <div class="field">
+              <label for="spayTerm">Term <span class="req">*</span></label>
+              <select id="spayTerm" class="input-control" required>
+                <option value="1">1 Month</option>
+                <option value="3" selected>3 Months</option>
+                <option value="6">6 Months</option>
+                <option value="12">12 Months</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="spayInterest">Monthly Interest (%)</label>
+              <input type="number" id="spayInterest" class="input-control" min="0" max="30" step="0.01" value="0" />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="spayStartYM">Start Month <span class="req">*</span></label>
+              <input type="month" id="spayStartYM" class="input-control" required />
+            </div>
+            <div class="field">
+              <label for="spayDueDay">Due Day (1–31) <span class="req">*</span></label>
+              <input type="number" id="spayDueDay" class="input-control" min="1" max="31" value="15" required />
+            </div>
+            <div class="field">
+              <label for="spayAccount">Payment Account <span class="req">*</span></label>
+              <select id="spayAccount" class="input-control" required></select>
+            </div>
+          </div>
+
+          <div class="spay-preview">
+            <div>
+              <div class="stat-label">Monthly Due</div>
+              <div style="font-weight:800;margin-top:2px;" id="spayPrevMonthly">₱0.00</div>
+            </div>
+            <div>
+              <div class="stat-label">Total Payable</div>
+              <div style="font-weight:800;margin-top:2px;" id="spayPrevTotal">₱0.00</div>
+            </div>
+            <div>
+              <div class="stat-label">Total Interest</div>
+              <div style="font-weight:800;margin-top:2px;" id="spayPrevInterest">₱0.00</div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary">+ Add SPayLater Schedule</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h3 class="section-title">Active SPayLater Plans</h3>
+            <p class="section-subtitle">Toggle Mark Paid / Unpaid to deduct or restore wallet balance</p>
+          </div>
+        </div>
+        <div id="spayPlansList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h3 class="section-title">Unified Loan Ledger</h3>
+            <p class="section-subtitle">All loan-tagged expenses (any bucket) + SPayLater installments</p>
+          </div>
+          <div class="filter-pills" id="loanScopeGroup">
+            <button type="button" class="filter-pill active" data-loan-scope="month">Selected Month</button>
+            <button type="button" class="filter-pill" data-loan-scope="all">All Time</button>
+          </div>
+        </div>
+        <div class="stat-box" style="margin-bottom:12px;">
+          <div class="stat-label" id="loanSumLabel">Loan Activity (Selected Month)</div>
+          <div class="stat-val text-rose" id="loanSumVal">₱0.00</div>
+        </div>
+        <div id="loanLedgerList" class="tx-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE FIXED BOTTOM NAVIGATION -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" class="mobile-nav-btn active" data-nav-view="cashflow">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span>Cash Flow</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-nav-view="accounts">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>
+      <span>Accounts</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-nav-view="overview">
+      <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Overview</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-nav-view="loans">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Loans</span>
+    </button>
+  </nav>
+
+  <!-- NON-BLOCKING TOASTS -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ADD / EDIT ACCOUNT MODAL (STRICTLY HIDDEN BY DEFAULT) -->
+  <div id="accountModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="section-title" id="accountModalTitle">Add Account</h3>
+      <form id="formAccountModal" class="form-stack">
+        <input type="hidden" id="accEditId" value="" />
+        <div class="field">
+          <label for="accName">Account Name <span class="req">*</span></label>
+          <input type="text" id="accName" class="input-control" maxlength="50" placeholder="e.g., BPI, SeaBank, GCash, MP2" required />
+        </div>
+        <div class="field">
+          <label for="accType">Account Type <span class="req">*</span></label>
+          <select id="accType" class="input-control" required>
+            <option value="Cash">Cash</option>
+            <option value="E-Wallet">E-Wallet</option>
+            <option value="Digital Bank">Digital Bank</option>
+            <option value="Savings">Savings</option>
+            <option value="Investment">Investment</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="accStartBal">Starting Balance (PHP)</label>
+          <div class="peso-wrap">
+            <span class="peso-prefix">₱</span>
+            <input type="number" id="accStartBal" class="input-control" step="0.01" value="0" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Color Tag</label>
+          <div id="accSwatches" class="swatch-row"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal" id="btnCloseAccountModal">Cancel</button>
+          <button type="submit" class="btn-modal primary">Save Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL (STRICTLY HIDDEN BY DEFAULT) -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="section-title" id="confirmTitle">Confirm</h3>
+      <p class="section-subtitle" id="confirmMessage" style="font-size:0.9rem;color:var(--text-secondary);"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal" id="btnConfirmCancel">Cancel</button>
+        <button type="button" class="btn-modal danger" id="btnConfirmOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLOUD SYNC SETTINGS MODAL (STRICTLY HIDDEN BY DEFAULT) -->
+  <div id="syncModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="section-title">Google Sheets Cloud Sync</h3>
+      <p class="section-subtitle" id="syncModalMeta">Connect your Apps Script Web App URL for automatic background sync.</p>
+      <form id="formSyncModal" class="form-stack">
+        <div class="field">
+          <label for="syncUrlInput">Apps Script Web App URL (<code>.../exec</code>)</label>
+          <input type="url" id="syncUrlInput" class="input-control" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="field">
+          <label for="syncSecretInput">Secret Sync Key / PIN</label>
+          <input type="password" id="syncSecretInput" class="input-control" placeholder="Matches SYNC_SECRET in Code.gs" />
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;">
+          <button type="button" class="btn-sm" id="btnForcePull">⬇ Force Pull from Cloud</button>
+          <button type="button" class="btn-sm" id="btnForcePush">⬆ Force Push to Cloud</button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-modal" id="btnDisconnectSync">Disconnect</button>
+          <button type="button" class="btn-modal" id="btnCloseSyncModal">Close</button>
+          <button type="submit" class="btn-modal primary">Save &amp; Sync Now</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT TRANSACTION / TRANSFER MODAL (STRICTLY HIDDEN BY DEFAULT) -->
+  <div id="editRecordModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:520px;">
+      <h3 class="section-title" id="editRecordTitle">Edit Record</h3>
+      <form id="formEditRecord" class="form-stack">
+        <input type="hidden" id="editRecKind" value="" />
+        <input type="hidden" id="editRecId" value="" />
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="editRecDate">Date <span class="req">*</span></label>
+            <input type="date" id="editRecDate" class="input-control" required />
+          </div>
+          <div class="field">
+            <label for="editRecAmount">Amount (PHP) <span class="req">*</span></label>
+            <div class="peso-wrap">
+              <span class="peso-prefix">₱</span>
+              <input type="number" id="editRecAmount" class="input-control" min="0.01" step="0.01" required />
+            </div>
+          </div>
+        </div>
+
+        <!-- Fields for Money In & Money Out -->
+        <div id="editTxFields" class="form-stack">
+          <div class="field">
+            <label for="editTxAccount">Wallet <span class="req">*</span></label>
+            <select id="editTxAccount" class="input-control"></select>
+          </div>
+
+          <div id="editTxInGroup" class="field hidden">
+            <label for="editTxSource">Income Source</label>
+            <select id="editTxSource" class="input-control">
+              <option value="Salary">Salary</option>
+              <option value="Service Fee">Service Fee</option>
+              <option value="Loan Payment">Loan Payment</option>
+              <option value="Investment Return">Investment Return</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div id="editTxOutGroup" class="form-stack hidden">
+            <div class="grid-2">
+              <div class="field">
+                <label for="editTxSubcat">Sub-Category</label>
+                <select id="editTxSubcat" class="input-control"></select>
+              </div>
+              <div class="field">
+                <label for="editTxBucket">Budget Bucket</label>
+                <select id="editTxBucket" class="input-control">
+                  <option value="needs">Needs (50%)</option>
+                  <option value="wants">Wants (25%)</option>
+                  <option value="savings">Savings (15%)</option>
+                  <option value="debt">Debt / Loans (10%)</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="check-row" for="editTxIsLoan">
+              <input type="checkbox" id="editTxIsLoan" />
+              <div><div class="check-title">🏷️ Tag as Loan Expense</div></div>
+            </label>
+
+            <label class="check-row" for="editTxIsShared">
+              <input type="checkbox" id="editTxIsShared" />
+              <div><div class="check-title">👥 Shared Expense Split</div></div>
+            </label>
+
+            <div id="editTxSharedBox" class="shared-drawer hidden">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="editSharedPerson">Other Person's Name</label>
+                  <input type="text" id="editSharedPerson" list="sharedPartnersDatalist" class="input-control" maxlength="50" />
+                </div>
+                <div class="field">
+                  <label for="editSharedMyAmt">My Share (PHP)</label>
+                  <div class="peso-wrap">
+                    <span class="peso-prefix">₱</span>
+                    <input type="number" id="editSharedMyAmt" class="input-control" min="0" step="0.01" />
+                  </div>
+                </div>
+              </div>
+              <label class="check-row" for="editSharedSettled" style="background:var(--bg-surface);">
+                <input type="checkbox" id="editSharedSettled" />
+                <div>
+                  <div class="check-title">Reimbursement Settled (Paid ✓)</div>
+                  <div class="check-sub">Preserves or toggles settled status &amp; wallet credit</div>
+                </div>
+              </label>
+              <div id="editSharedSettledMeta" class="grid-2 hidden">
+                <div class="field">
+                  <label for="editSharedSettledAcc">Received Into Wallet</label>
+                  <select id="editSharedSettledAcc" class="input-control"></select>
+                </div>
+                <div class="field">
+                  <label for="editSharedSettledDate">Settled Date</label>
+                  <input type="date" id="editSharedSettledDate" class="input-control" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="editTxDesc">Description / Note</label>
+            <input type="text" id="editTxDesc" class="input-control" maxlength="90" />
+          </div>
+        </div>
+
+        <!-- Fields for Transfer -->
+        <div id="editXferFields" class="form-stack hidden">
+          <div class="grid-2">
+            <div class="field">
+              <label for="editXferFrom">From Wallet <span class="req">*</span></label>
+              <select id="editXferFrom" class="input-control"></select>
+            </div>
+            <div class="field">
+              <label for="editXferTo">To Wallet <span class="req">*</span></label>
+              <select id="editXferTo" class="input-control"></select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="editXferFee">Transfer Fee (PHP)</label>
+              <div class="peso-wrap">
+                <span class="peso-prefix">₱</span>
+                <input type="number" id="editXferFee" class="input-control" min="0" step="0.01" value="0" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="editXferNote">Note</label>
+              <input type="text" id="editXferNote" class="input-control" maxlength="80" />
+            </div>
+          </div>
+          <label class="check-row" for="editXferSavings">
+            <input type="checkbox" id="editXferSavings" />
+            <div><div class="check-title">Count toward 15% Savings bucket</div></div>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-modal" id="btnCloseEditRecord">Cancel</button>
+          <button type="submit" class="btn-modal primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PURE VANILLA JAVASCRIPT ENGINE -->
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "pesoflow_pwa_v4";
+      const LEGACY_KEYS = ["pesoflow_pwa_v3", "pesoflow_offline_pwa_v2", "pesoflow_offline_pwa_v1"];
+
+      const BUCKETS = [
+        { key: "needs",   label: "Needs",        ratio: 0.50, pct: "50%", color: "#2563eb" },
+        { key: "wants",   label: "Wants",        ratio: 0.25, pct: "25%", color: "#a21caf" },
+        { key: "savings", label: "Savings",      ratio: 0.15, pct: "15%", color: "#10b981" },
+        { key: "debt",    label: "Debt / Loans", ratio: 0.10, pct: "10%", color: "#f59e0b" }
+      ];
+
+      // Exact 14-item Sub-Category list mapped to default 50/25/15/10 buckets
+      const SUBCATEGORIES = [
+        { name: "Housing",                  bucket: "needs" },
+        { name: "Transportation",           bucket: "needs" },
+        { name: "Food",                     bucket: "needs" },
+        { name: "Utilities",                bucket: "needs" },
+        { name: "Clothing",                 bucket: "wants" },
+        { name: "Healthcare",               bucket: "needs" },
+        { name: "Insurance",                bucket: "needs" },
+        { name: "Household Items/Supplies", bucket: "needs" },
+        { name: "Personal",                 bucket: "wants" },
+        { name: "Debt",                     bucket: "debt" },
+        { name: "Retirement",               bucket: "savings" },
+        { name: "Savings",                  bucket: "savings" },
+        { name: "Gifts/Donations",          bucket: "wants" },
+        { name: "Entertainment",            bucket: "wants" }
+      ];
+
+      const SUBCAT_TO_BUCKET = {};
+      SUBCATEGORIES.forEach(s => { SUBCAT_TO_BUCKET[s.name] = s.bucket; });
+
+      const ACCOUNT_TYPE_COLORS = {
+        "Cash": "#0f172a",
+        "E-Wallet": "#2563eb",
+        "Digital Bank": "#ea580c",
+        "Savings": "#10b981",
+        "Investment": "#7c3aed"
+      };
+
+      const SWATCHES = ["#0f172a", "#2563eb", "#0891b2", "#10b981", "#ea580c", "#f59e0b", "#db2777", "#7c3aed", "#dc2626"];
+      const PALETTE = ["#2563eb", "#10b981", "#f59e0b", "#ef4444", "#7c3aed", "#0891b2", "#db2777", "#0f172a", "#ea580c"];
+      const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+      function starterAccounts() {
+        return [
+          { id: "acc_cash",    name: "Cash Wallet",          type: "Cash",         startingBalance: 0, color: "#0f172a" },
+          { id: "acc_gcash",   name: "GCash",                type: "E-Wallet",     startingBalance: 0, color: "#2563eb" },
+          { id: "acc_maya",    name: "Maya / Digital Bank",  type: "Digital Bank", startingBalance: 0, color: "#ea580c" },
+          { id: "acc_savings", name: "Savings Account",      type: "Savings",      startingBalance: 0, color: "#10b981" },
+          { id: "acc_invest",  name: "Investment Portfolio", type: "Investment",   startingBalance: 0, color: "#7c3aed" }
+        ];
+      }
+
+      const today = new Date();
+      const currentYM = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0");
+
+      const ui = {
+        view: "cashflow",
+        quickMode: "out",
+        ym: currentYM,
+        txFilter: "all",
+        txAccFilter: "all",
+        accTypeFilter: "all",
+        donutMode: "bucket",
+        loanScope: "month",
+        swatch: SWATCHES[1],
+        showSettledShared: false,
+        receiveWalletsByPerson: {}
+      };
+
+      let db = {
+        version: 4,
+        accounts: starterAccounts(),
+        transactions: [],
+        transfers: [],
+        spayLoans: [],
+        prefs: {
+          lastOutAccountId: "acc_gcash",
+          lastInAccountId: "acc_maya",
+          lastSharedPerson: "",
+          savedPartners: []
+        }
+      };
+
+      let confirmAction = null;
+
+      /* ---------------- HELPERS ---------------- */
+      function byId(id) { return document.getElementById(id); }
+      function round2(n) { return Math.round(((Number(n) || 0) + Number.EPSILON) * 100) / 100; }
+      function uid(prefix) { return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7); }
+
+      function php(val) {
+        const num = Number(val) || 0;
+        const sign = num < -0.004 ? "-₱" : "₱";
+        return sign + Math.abs(num).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function esc(str) {
+        const d = document.createElement("div");
+        d.textContent = str == null ? "" : String(str);
+        return d.innerHTML;
+      }
+
+      function readableYM(ym) {
+        const [y, m] = String(ym || currentYM).split("-").map(Number);
+        return (MONTHS[(m || 1) - 1] || "Month") + " " + (y || today.getFullYear());
+      }
+
+      function shiftYM(ym, delta) {
+        const [y, m] = String(ym || currentYM).split("-").map(Number);
+        const d = new Date(y, (m - 1) + delta, 1);
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      }
+
+      function clampDueDate(ym, day) {
+        const [y, m] = ym.split("-").map(Number);
+        const maxDay = new Date(y, m, 0).getDate();
+        const d = Math.min(Math.max(1, Number(day) || 15), maxDay);
+        return ym + "-" + String(d).padStart(2, "0");
+      }
+
+      function defaultDateForYM(ym) {
+        if (ym === currentYM) {
+          return currentYM + "-" + String(today.getDate()).padStart(2, "0");
+        }
+        return ym + "-01";
+      }
+
+      function normalizeType(t) {
+        const s = String(t || "");
+        if (s.includes("E-Wallet")) return "E-Wallet";
+        if (s.includes("Digital")) return "Digital Bank";
+        if (s.includes("Savings")) return "Savings";
+        if (s.includes("Investment")) return "Investment";
+        return "Cash";
+      }
+
+      function normalizePersonKey(name) {
+        return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
+      }
+
+      function formatPersonDisplay(name) {
+        return String(name || "").trim().replace(/\s+/g, " ");
+      }
+
+      function toast(msg, isError) {
+        const wrap = byId("toastContainer");
+        if (!wrap) return;
+        const el = document.createElement("div");
+        el.className = "toast" + (isError ? " error" : "");
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 3000);
+      }
+
+      function askConfirm(title, message, onOk) {
+        confirmAction = onOk;
+        byId("confirmTitle").textContent = title;
+        byId("confirmMessage").textContent = message;
+        byId("confirmModal").classList.remove("hidden");
+      }
+
+      /* ---------------- PERSISTENCE ---------------- */
+      function normalizeDB(raw) {
+        const obj = raw && typeof raw === "object" ? raw : {};
+        const accounts = Array.isArray(obj.accounts) && obj.accounts.length
+          ? obj.accounts.map(a => ({
+              id: String(a.id || uid("acc")),
+              name: String(a.name || "Wallet"),
+              type: normalizeType(a.type),
+              startingBalance: round2(a.startingBalance !== undefined ? a.startingBalance : a.openingBalance),
+              color: String(a.color || "#2563eb")
+            }))
+          : starterAccounts();
+
+        const validIds = new Set(accounts.map(a => a.id));
+        const fallbackId = accounts[0].id;
+
+        const partnerMap = new Map();
+        if (obj.prefs && Array.isArray(obj.prefs.savedPartners)) {
+          obj.prefs.savedPartners.forEach(p => {
+            const clean = formatPersonDisplay(p);
+            const key = normalizePersonKey(clean);
+            if (key && !partnerMap.has(key)) partnerMap.set(key, clean);
+          });
+        }
+
+        const transactions = (Array.isArray(obj.transactions) ? obj.transactions : []).map(tx => {
+          const date = String(tx.date || (currentYM + "-01"));
+          const amount = round2(Math.max(0, Number(tx.amount) || 0));
+          let shared = null;
+          if (tx.shared && typeof tx.shared === "object" && tx.type !== "in") {
+            const pName = formatPersonDisplay(tx.shared.personName || "Partner");
+            const pKey = normalizePersonKey(pName);
+            if (pKey && !partnerMap.has(pKey)) partnerMap.set(pKey, pName);
+            const myPct = Math.min(100, Math.max(0, Number(tx.shared.mySharePct !== undefined ? tx.shared.mySharePct : 50)));
+            const myAmt = tx.shared.myShareAmount !== undefined
+              ? round2(Math.min(amount, Math.max(0, Number(tx.shared.myShareAmount) || 0)))
+              : round2(amount * (myPct / 100));
+            const otherAmt = round2(Math.max(0, amount - myAmt));
+            if (otherAmt > 0) {
+              shared = {
+                personName: partnerMap.get(pKey) || pName,
+                mySharePct: round2(myPct),
+                myShareAmount: myAmt,
+                otherShareAmount: otherAmt,
+                settled: Boolean(tx.shared.settled),
+                settledDate: tx.shared.settledDate ? String(tx.shared.settledDate) : null,
+                settledAccountId: (tx.shared.settledAccountId && validIds.has(tx.shared.settledAccountId))
+                  ? tx.shared.settledAccountId
+                  : (validIds.has(tx.accountId) ? tx.accountId : fallbackId)
+              };
+            }
+          }
+
+          return {
+            id: String(tx.id || uid("tx")),
+            type: tx.type === "in" ? "in" : "out",
+            date,
+            ym: String(tx.ym || date.slice(0, 7)),
+            amount,
+            description: String(tx.description || tx.subcategory || tx.source || "Transaction"),
+            source: String(tx.source || "Salary"),
+            subcategory: String(tx.subcategory || "Food"),
+            bucket: BUCKETS.some(b => b.key === tx.bucket) ? tx.bucket : "needs",
+            isLoan: Boolean(tx.isLoan),
+            shared,
+            accountId: validIds.has(tx.accountId) ? tx.accountId : fallbackId,
+            createdAt: Number(tx.createdAt) || Date.now()
+          };
+        });
+
+        const transfers = (Array.isArray(obj.transfers) ? obj.transfers : []).map(xf => {
+          const date = String(xf.date || (currentYM + "-01"));
+          return {
+            id: String(xf.id || uid("xf")),
+            date,
+            ym: String(xf.ym || date.slice(0, 7)),
+            fromId: validIds.has(xf.fromId || xf.fromAccountId) ? (xf.fromId || xf.fromAccountId) : fallbackId,
+            toId: validIds.has(xf.toId || xf.toAccountId) ? (xf.toId || xf.toAccountId) : (accounts[1] ? accounts[1].id : fallbackId),
+            amount: round2(Math.max(0, Number(xf.amount) || 0)),
+            fee: round2(Math.max(0, Number(xf.fee) || 0)),
+            note: String(xf.note || ""),
+            countSavings: Boolean(xf.countSavings || xf.countTowardSavingsBucket),
+            createdAt: Number(xf.createdAt) || Date.now()
+          };
+        });
+
+        const rawLoans = obj.spayLoans || obj.spaylaterLoans || obj.spayPlans || [];
+        const spayLoans = (Array.isArray(rawLoans) ? rawLoans : []).map(plan => {
+          const defAcc = validIds.has(plan.accountId || plan.defaultAccountId)
+            ? (plan.accountId || plan.defaultAccountId)
+            : fallbackId;
+          const installments = (Array.isArray(plan.installments) ? plan.installments : []).map((inst, i) => ({
+            index: Number(inst.index) || (i + 1),
+            ym: String(inst.ym || currentYM),
+            dueDate: String(inst.dueDate || (currentYM + "-15")),
+            amount: round2(Math.max(0, Number(inst.amount) || 0)),
+            paid: Boolean(inst.paid),
+            accountId: validIds.has(inst.accountId || inst.paidAccountId) ? (inst.accountId || inst.paidAccountId) : defAcc
+          }));
+          return {
+            id: String(plan.id || uid("spay")),
+            itemName: String(plan.itemName || "SPayLater Purchase"),
+            bucket: BUCKETS.some(b => b.key === plan.bucket) ? plan.bucket : "wants",
+            principal: round2(Math.max(0, Number(plan.principal) || 0)),
+            term: Number(plan.term) || installments.length || 1,
+            interestRate: Math.max(0, Number(plan.interestRate !== undefined ? plan.interestRate : plan.monthlyInterestRate) || 0),
+            startYM: String(plan.startYM || currentYM),
+            dueDay: Number(plan.dueDay) || 15,
+            accountId: defAcc,
+            monthlyDue: round2(Math.max(0, Number(plan.monthlyDue || plan.monthlyAmortization) || 0)),
+            totalPayable: round2(Math.max(0, Number(plan.totalPayable) || 0)),
+            installments
+          };
+        });
+
+        const rawPrefs = obj.prefs && typeof obj.prefs === "object" ? obj.prefs : {};
+        const defaultEW = (accounts.find(a => a.type === "E-Wallet") || accounts[0]).id;
+        const prefs = {
+          lastOutAccountId: validIds.has(rawPrefs.lastOutAccountId) ? rawPrefs.lastOutAccountId : defaultEW,
+          lastInAccountId: validIds.has(rawPrefs.lastInAccountId) ? rawPrefs.lastInAccountId : fallbackId,
+          lastSharedPerson: formatPersonDisplay(rawPrefs.lastSharedPerson || ""),
+          savedPartners: Array.from(partnerMap.values())
+        };
+
+        return { version: 4, accounts, transactions, transfers, spayLoans, prefs };
+      }
+
+      const SYNC_CFG_KEY = "pesoflow_sync_cfg_v1";
+      let syncTimer = null;
+      let isSyncInFlight = false;
+
+      let syncCfg = {
+        url: "",
+        secret: "",
+        lastServerTime: 0,
+        lastClientEdit: 0,
+        dirty: false,
+        deviceId: "dev_" + Math.random().toString(36).slice(2, 8)
+      };
+
+      function loadSyncCfg() {
+        try {
+          const raw = localStorage.getItem(SYNC_CFG_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            syncCfg = {
+              url: String(parsed.url || "").trim(),
+              secret: String(parsed.secret || ""),
+              lastServerTime: Number(parsed.lastServerTime) || 0,
+              lastClientEdit: Number(parsed.lastClientEdit) || 0,
+              dirty: Boolean(parsed.dirty),
+              deviceId: String(parsed.deviceId || syncCfg.deviceId)
+            };
+          }
+        } catch (_) {}
+      }
+
+      function saveSyncCfg() {
+        try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncCfg)); } catch (_) {}
+      }
+
+      function setSyncBadge(state, customLabel) {
+        const btn = byId("btnSyncStatus");
+        const txt = byId("syncStatusText");
+        if (!btn || !txt) return;
+        btn.className = "sync-pill" + (state ? " " + state : "");
+        if (customLabel) {
+          txt.textContent = customLabel;
+        } else if (!syncCfg.url || !syncCfg.secret) {
+          txt.textContent = "Local Only";
+        } else if (state === "synced") {
+          txt.textContent = "Synced ✓";
+        } else if (state === "syncing") {
+          txt.textContent = "Syncing...";
+        } else if (state === "pending") {
+          txt.textContent = navigator.onLine ? "Pending Sync..." : "Offline — Pending Sync";
+        } else if (state === "error") {
+          txt.textContent = "Sync Error";
+        }
+      }
+
+      function hasUserRecords(candidateDb) {
+        if (!candidateDb) return false;
+        return Boolean(
+          (candidateDb.transactions && candidateDb.transactions.length) ||
+          (candidateDb.transfers && candidateDb.transfers.length) ||
+          (candidateDb.spayLoans && candidateDb.spayLoans.length) ||
+          (candidateDb.accounts && candidateDb.accounts.some(a => Number(a.startingBalance) !== 0))
+        );
+      }
+
+      async function callCloudSync(payload) {
+        // Uses text/plain;charset=utf-8 to bypass CORS OPTIONS preflight on Apps Script Web Apps
+        const res = await fetch(syncCfg.url, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            secret: syncCfg.secret,
+            deviceId: syncCfg.deviceId,
+            ...payload
+          })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return await res.json();
+      }
+
+      function queueCloudPush(delayMs = 1400) {
+        if (!syncCfg.url || !syncCfg.secret) {
+          setSyncBadge("", "Local Only");
+          return;
+        }
+        if (!navigator.onLine) {
+          setSyncBadge("pending", "Offline — Pending Sync");
+          return;
+        }
+        setSyncBadge("pending", "Pending Sync...");
+        if (syncTimer) clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => { pushToCloud(false); }, delayMs);
+      }
+
+      async function pushToCloud(forceOverwrite) {
+        if (!syncCfg.url || !syncCfg.secret || isSyncInFlight) return;
+        if (!navigator.onLine) {
+          setSyncBadge("pending", "Offline — Pending Sync");
+          return;
+        }
+
+        isSyncInFlight = true;
+        setSyncBadge("syncing");
+        try {
+          const result = await callCloudSync({
+            action: "push",
+            force: Boolean(forceOverwrite),
+            baseServerTime: syncCfg.lastServerTime,
+            clientUpdatedAt: syncCfg.lastClientEdit || Date.now(),
+            data: db
+          });
+
+          if (result.conflict && result.remoteData) {
+            isSyncInFlight = false;
+            setSyncBadge("error", "Sync Conflict");
+            askConfirm(
+              "Cloud Sync Conflict",
+              "Google Sheets has newer changes from another device. Click Confirm to pull the latest Cloud version, or Cancel to keep local and Force Push via Sync Settings.",
+              () => {
+                db = normalizeDB(result.remoteData);
+                syncCfg.lastServerTime = Number(result.lastUpdated) || Date.now();
+                syncCfg.dirty = false;
+                saveSyncCfg();
+                saveDB({ skipSync: true });
+                renderAll();
+                setSyncBadge("synced");
+                toast("Pulled newer Cloud data.");
+              }
+            );
+            return;
+          }
+
+          if (!result.ok) throw new Error(result.error || "Push failed");
+
+          syncCfg.lastServerTime = Number(result.lastUpdated) || Date.now();
+          syncCfg.dirty = false;
+          saveSyncCfg();
+          setSyncBadge("synced");
+          if (forceOverwrite) toast("Force pushed local data to Google Sheets.");
+        } catch (err) {
+          setSyncBadge(navigator.onLine ? "error" : "pending", navigator.onLine ? "Sync Error" : "Offline — Pending Sync");
+          if (forceOverwrite) toast("Cloud Push Error: " + err.message, true);
+        } finally {
+          isSyncInFlight = false;
+        }
+      }
+
+      async function pullFromCloudOnStartup(forcePull) {
+        if (!syncCfg.url || !syncCfg.secret) {
+          setSyncBadge("", "Local Only");
+          return;
+        }
+        if (!navigator.onLine) {
+          setSyncBadge(syncCfg.dirty ? "pending" : "", syncCfg.dirty ? "Offline — Pending Sync" : "Offline");
+          return;
+        }
+
+        if (syncCfg.dirty && !forcePull) {
+          return pushToCloud(false);
+        }
+
+        isSyncInFlight = true;
+        setSyncBadge("syncing");
+        try {
+          const result = await callCloudSync({ action: "pull" });
+          if (!result.ok) throw new Error(result.error || "Pull failed");
+
+          if (result.empty || !result.data) {
+            isSyncInFlight = false;
+            if (hasUserRecords(db) || forcePull === false) {
+              return pushToCloud(true);
+            }
+            setSyncBadge("synced");
+            return;
+          }
+
+          if (forcePull || Number(result.lastUpdated) > syncCfg.lastServerTime) {
+            db = normalizeDB(result.data);
+            syncCfg.lastServerTime = Number(result.lastUpdated) || Date.now();
+            syncCfg.dirty = false;
+            saveSyncCfg();
+            saveDB({ skipSync: true });
+            renderAll();
+            if (forcePull) toast("Pulled latest data from Google Sheets.");
+          }
+          setSyncBadge("synced");
+        } catch (err) {
+          setSyncBadge("error");
+          if (forcePull) toast("Cloud Pull Error: " + err.message, true);
+        } finally {
+          isSyncInFlight = false;
+        }
+      }
+
+      function loadDB() {
+        loadSyncCfg();
+        try {
+          let raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            for (const k of LEGACY_KEYS) {
+              const old = localStorage.getItem(k);
+              if (old) { raw = old; break; }
+            }
+          }
+          db = raw ? normalizeDB(JSON.parse(raw)) : normalizeDB({});
+          saveDB({ skipSync: true });
+        } catch (e) {
+          db = normalizeDB({});
+        }
+      }
+
+      function saveDB(opts) {
+        const skipSync = opts && opts.skipSync;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+          if (!skipSync) {
+            syncCfg.dirty = true;
+            syncCfg.lastClientEdit = Date.now();
+            saveSyncCfg();
+            queueCloudPush();
+          }
+        } catch (e) {
+          toast("Unable to write to localStorage.", true);
+        }
+      }
+
+      function rememberPartnerName(rawName) {
+        const clean = formatPersonDisplay(rawName);
+        const key = normalizePersonKey(clean);
+        if (!key) return "Partner";
+        const existing = db.prefs.savedPartners.find(p => normalizePersonKey(p) === key);
+        const canonical = existing || clean;
+        if (!existing) db.prefs.savedPartners.push(canonical);
+        db.prefs.lastSharedPerson = canonical;
+        return canonical;
+      }
+
+      /* ---------------- CALCULATIONS ---------------- */
+      function computeAccounts() {
+        const map = {};
+        db.accounts.forEach(a => {
+          map[a.id] = { ...a, balance: round2(a.startingBalance), monthIn: 0, monthOut: 0 };
+        });
+
+        db.transactions.forEach(tx => {
+          const acc = map[tx.accountId];
+          if (acc) {
+            if (tx.type === "in") {
+              acc.balance = round2(acc.balance + tx.amount);
+              if (tx.ym === ui.ym) acc.monthIn = round2(acc.monthIn + tx.amount);
+            } else {
+              // Full expense amount is always deducted from the paying wallet immediately
+              acc.balance = round2(acc.balance - tx.amount);
+              if (tx.ym === ui.ym) acc.monthOut = round2(acc.monthOut + tx.amount);
+            }
+          }
+
+          // If a shared expense's other-half share was marked settled, credit the receiving wallet
+          if (tx.type === "out" && tx.shared && tx.shared.settled && tx.shared.otherShareAmount > 0) {
+            const recvAcc = map[tx.shared.settledAccountId || tx.accountId];
+            if (recvAcc) {
+              recvAcc.balance = round2(recvAcc.balance + tx.shared.otherShareAmount);
+              const settledYM = String(tx.shared.settledDate || tx.date).slice(0, 7);
+              if (settledYM === ui.ym) {
+                recvAcc.monthIn = round2(recvAcc.monthIn + tx.shared.otherShareAmount);
+              }
+            }
+          }
+        });
+
+        db.transfers.forEach(xf => {
+          const from = map[xf.fromId];
+          const to = map[xf.toId];
+          if (from) {
+            from.balance = round2(from.balance - xf.amount - xf.fee);
+            if (xf.ym === ui.ym) from.monthOut = round2(from.monthOut + xf.amount + xf.fee);
+          }
+          if (to) {
+            to.balance = round2(to.balance + xf.amount);
+            if (xf.ym === ui.ym) to.monthIn = round2(to.monthIn + xf.amount);
+          }
+        });
+
+        db.spayLoans.forEach(plan => {
+          plan.installments.forEach(inst => {
+            if (inst.paid) {
+              const acc = map[inst.accountId || plan.accountId];
+              if (acc) {
+                acc.balance = round2(acc.balance - inst.amount);
+                if (inst.ym === ui.ym) acc.monthOut = round2(acc.monthOut + inst.amount);
+              }
+            }
+          });
+        });
+
+        const list = db.accounts.map(a => map[a.id]);
+        let netWorth = 0, liquid = 0, invest = 0;
+        list.forEach(a => {
+          netWorth = round2(netWorth + a.balance);
+          if (a.type === "Investment") invest = round2(invest + a.balance);
+          else liquid = round2(liquid + a.balance);
+        });
+
+        return { map, list, netWorth, liquid, invest };
+      }
+
+      function computeMonth(accState) {
+        const ym = ui.ym;
+        const monthTxs = db.transactions.filter(t => t.ym === ym);
+        const monthXfers = db.transfers.filter(x => x.ym === ym);
+
+        let moneyIn = 0, budgetOut = 0, walletGrossOut = 0, feeOut = 0, spayOut = 0;
+        const bucketSpent = { needs: 0, wants: 0, savings: 0, debt: 0 };
+        const bySubcat = {};
+        const byWallet = {};
+
+        monthTxs.forEach(tx => {
+          if (tx.type === "in") {
+            moneyIn = round2(moneyIn + tx.amount);
+          } else {
+            walletGrossOut = round2(walletGrossOut + tx.amount);
+            // Count only MY share toward the 50/25/15/10 budget bucket & personal spending breakdown
+            const budgetPortion = tx.shared ? tx.shared.myShareAmount : tx.amount;
+            budgetOut = round2(budgetOut + budgetPortion);
+            bucketSpent[tx.bucket] = round2((bucketSpent[tx.bucket] || 0) + budgetPortion);
+            if (budgetPortion > 0) {
+              bySubcat[tx.subcategory] = round2((bySubcat[tx.subcategory] || 0) + budgetPortion);
+              byWallet[tx.accountId] = round2((byWallet[tx.accountId] || 0) + budgetPortion);
+            }
+          }
+        });
+
+        monthXfers.forEach(xf => {
+          if (xf.fee > 0) {
+            feeOut = round2(feeOut + xf.fee);
+            bucketSpent.needs = round2(bucketSpent.needs + xf.fee);
+            bySubcat["Transfer Fee"] = round2((bySubcat["Transfer Fee"] || 0) + xf.fee);
+            byWallet[xf.fromId] = round2((byWallet[xf.fromId] || 0) + xf.fee);
+          }
+          if (xf.countSavings) {
+            bucketSpent.savings = round2(bucketSpent.savings + xf.amount);
+          }
+        });
+
+        const activeInsts = [];
+        db.spayLoans.forEach(plan => {
+          plan.installments.forEach(inst => {
+            if (inst.ym === ym) {
+              spayOut = round2(spayOut + inst.amount);
+              bucketSpent[plan.bucket] = round2((bucketSpent[plan.bucket] || 0) + inst.amount);
+              bySubcat["SPayLater"] = round2((bySubcat["SPayLater"] || 0) + inst.amount);
+              const wId = inst.accountId || plan.accountId;
+              byWallet[wId] = round2((byWallet[wId] || 0) + inst.amount);
+              activeInsts.push({ plan, inst, walletId: wId });
+            }
+          });
+        });
+
+        const moneyOut = round2(budgetOut + feeOut + spayOut);
+        const netFlow = round2(moneyIn - moneyOut);
+        const savingsRate = moneyIn > 0 ? (bucketSpent.savings / moneyIn) * 100 : 0;
+
+        const buckets = BUCKETS.map(b => {
+          const limit = round2(moneyIn * b.ratio);
+          const spent = round2(bucketSpent[b.key] || 0);
+          const remaining = round2(limit - spent);
+          const pctUsed = limit > 0 ? (spent / limit) * 100 : (spent > 0 ? 100 : 0);
+
+          let status = "green", barColor = "#10b981";
+          if (pctUsed >= 100 || (limit === 0 && spent > 0)) { status = "red"; barColor = "#ef4444"; }
+          else if (pctUsed >= 75) { status = "amber"; barColor = "#f59e0b"; }
+
+          return { ...b, limit, spent, remaining, pctUsed, width: Math.min(100, Math.max(0, pctUsed)), status, barColor };
+        });
+
+        return { ym, moneyIn, moneyOut, walletGrossOut, netFlow, savingsRate, buckets, bySubcat, byWallet, monthTxs, monthXfers, activeInsts, accState };
+      }
+
+      /* ---------------- QUICK-LOGGER HELPERS ---------------- */
+      function renderSubcatPills() {
+        const current = byId("outSubcategory").value;
+        byId("outSubcatPills").innerHTML = SUBCATEGORIES.map(s =>
+          `<button type="button" class="subcat-pill ${s.name === current ? "active" : ""}" data-pick-subcat="${esc(s.name)}">${esc(s.name)}</button>`
+        ).join("");
+      }
+
+      function setSelectedBucket(bucketKey) {
+        if (!BUCKETS.some(b => b.key === bucketKey)) return;
+        byId("outBucket").value = bucketKey;
+        document.querySelectorAll("[data-pick-bucket]").forEach(btn => {
+          const k = btn.getAttribute("data-pick-bucket");
+          btn.className = "bucket-chip" + (k === bucketKey ? ` active-${k}` : "");
+        });
+      }
+
+      function selectSubcategory(subcatName) {
+        byId("outSubcategory").value = subcatName;
+        renderSubcatPills();
+        const mapped = SUBCAT_TO_BUCKET[subcatName];
+        if (mapped) setSelectedBucket(mapped);
+      }
+
+      function syncDateNoteSummaries() {
+        const todayStr = defaultDateForYM(currentYM);
+        const outDate = byId("outDate").value;
+        const outDesc = byId("outDesc").value.trim();
+        const outDateLabel = outDate === todayStr ? "Today" : outDate;
+        byId("outDetailsSummary").textContent = `📅 ${outDateLabel}${outDesc ? " · " + outDesc.slice(0, 18) : " · Optional Note"}`;
+
+        const inDate = byId("inDate").value;
+        const inDesc = byId("inDesc").value.trim();
+        const inDateLabel = inDate === todayStr ? "Today" : inDate;
+        byId("inDetailsSummary").textContent = `📅 ${inDateLabel}${inDesc ? " · " + inDesc.slice(0, 18) : " · Optional Note"}`;
+
+        const xfDate = byId("xferDate").value;
+        const xfFee = round2(Math.max(0, parseFloat(byId("xferFee").value) || 0));
+        const xfNote = byId("xferNote").value.trim();
+        const xfDateLabel = xfDate === todayStr ? "Today" : xfDate;
+        byId("xferDetailsSummary").textContent =
+          `📅 ${xfDateLabel} · ${xfFee > 0 ? php(xfFee) + " Fee" : "₱0 Fee"}${xfNote ? " · " + xfNote.slice(0, 14) : " · Optional Note"}`;
+      }
+
+      function renderPartnerQuickSuggestions() {
+        // Combine savedPartners + any personName seen in transactions case-insensitively
+        const seen = new Map();
+        (db.prefs.savedPartners || []).forEach(p => {
+          const k = normalizePersonKey(p);
+          if (k && !seen.has(k)) seen.set(k, formatPersonDisplay(p));
+        });
+        db.transactions.forEach(tx => {
+          if (tx.shared && tx.shared.personName) {
+            const k = normalizePersonKey(tx.shared.personName);
+            if (k && !seen.has(k)) seen.set(k, formatPersonDisplay(tx.shared.personName));
+          }
+        });
+
+        const names = Array.from(seen.values());
+        byId("sharedPartnersDatalist").innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join("");
+
+        const currKey = normalizePersonKey(byId("sharedPersonInput").value);
+        byId("sharedSavedPeopleChips").innerHTML = names.map(n =>
+          `<button type="button" class="preset-chip ${normalizePersonKey(n) === currKey ? "active" : ""}" data-pick-person="${esc(n)}">${esc(n)}</button>`
+        ).join("");
+      }
+
+      function computeSharedSplitValues(totalAmount) {
+        const total = round2(Math.max(0, Number(totalAmount) || 0));
+        const modeEl = byId("sharedSplitMode");
+        const mode = modeEl ? modeEl.value : "pct";
+        let myAmt = 0;
+        let myPct = 50;
+
+        if (mode === "php") {
+          const rawAmt = parseFloat(byId("sharedMyAmt").value);
+          myAmt = Number.isNaN(rawAmt) ? round2(total * 0.5) : round2(Math.min(Math.max(0, total - 0.01), Math.max(0, rawAmt)));
+          if (total <= 0) myAmt = Math.max(0, Number.isNaN(rawAmt) ? 0 : round2(rawAmt));
+          myPct = total > 0 ? round2((myAmt / total) * 100) : 50;
+        } else {
+          let rawPct = parseFloat(byId("sharedMyPct").value);
+          if (Number.isNaN(rawPct)) rawPct = 50;
+          myPct = round2(Math.min(99.9, Math.max(0, rawPct)));
+          myAmt = round2(total * (myPct / 100));
+        }
+
+        const otherAmt = round2(Math.max(0, total - myAmt));
+        return { mode, total, myPct, myAmt, otherAmt };
+      }
+
+      function setSharedSplitMode(mode) {
+        const nextMode = mode === "php" ? "php" : "pct";
+        const prevMode = byId("sharedSplitMode").value;
+        const total = round2(Math.max(0, parseFloat(byId("outAmount").value) || 0));
+
+        if (prevMode !== nextMode) {
+          if (nextMode === "php") {
+            const pct = Math.min(99.9, Math.max(0, parseFloat(byId("sharedMyPct").value) || 50));
+            byId("sharedMyAmt").value = total > 0 ? String(round2(total * (pct / 100))) : "0";
+          } else {
+            const amt = Math.max(0, parseFloat(byId("sharedMyAmt").value) || 0);
+            const pct = total > 0 ? Math.min(99.9, round2((amt / total) * 100)) : 50;
+            byId("sharedMyPct").value = String(pct);
+          }
+        }
+
+        byId("sharedSplitMode").value = nextMode;
+        byId("sharedMyShareLabel").textContent = nextMode === "php" ? "My Share (₱)" : "My Share (%)";
+        byId("sharedPctWrap").classList.toggle("hidden", nextMode !== "pct");
+        byId("sharedAmtWrap").classList.toggle("hidden", nextMode !== "php");
+        document.querySelectorAll("[data-share-mode]").forEach(btn => {
+          btn.classList.toggle("active", btn.getAttribute("data-share-mode") === nextMode);
+        });
+        updateSharedPreview();
+      }
+
+      function updateSharedPreview() {
+        const total = round2(Math.max(0, parseFloat(byId("outAmount").value) || 0));
+        const { myPct, myAmt, otherAmt } = computeSharedSplitValues(total);
+        const person = formatPersonDisplay(byId("sharedPersonInput").value) || "Partner";
+
+        byId("sharedLivePreview").textContent =
+          `Deducted from wallet: ${php(total)} · My Share: ${php(myAmt)} (${myPct}%) · ${person}'s Share: ${php(otherAmt)}`;
+
+        document.querySelectorAll("[data-share-pct]").forEach(btn => {
+          const p = btn.getAttribute("data-share-pct");
+          if (p === "50") btn.classList.toggle("active", Math.abs(myPct - 50) < 0.15);
+          else if (p === "0") btn.classList.toggle("active", Math.abs(myPct) < 0.05);
+          else btn.classList.toggle("active", Math.abs(myPct - 50) >= 0.15 && Math.abs(myPct) >= 0.05);
+        });
+      }
+
+      function setQuickMode(mode) {
+        ui.quickMode = (mode === "in" || mode === "xfer") ? mode : "out";
+        byId("btnModeOut").className = "seg-btn" + (ui.quickMode === "out" ? " active-out" : "");
+        byId("btnModeIn").className = "seg-btn" + (ui.quickMode === "in" ? " active-in" : "");
+        byId("btnModeXfer").className = "seg-btn" + (ui.quickMode === "xfer" ? " active-xfer" : "");
+        byId("formMoneyOut").classList.toggle("hidden", ui.quickMode !== "out");
+        byId("formMoneyIn").classList.toggle("hidden", ui.quickMode !== "in");
+        byId("formTransfer").classList.toggle("hidden", ui.quickMode !== "xfer");
+      }
+
+      /* ---------------- UI SYNC & RENDERERS ---------------- */
+      function syncAccountDropdowns(accState) {
+        const opts = accState.list.map(a =>
+          `<option value="${esc(a.id)}">${esc(a.name)} (${esc(a.type)}) — ${php(a.balance)}</option>`
+        ).join("");
+
+        ["inAccount", "outAccount", "xferFrom", "xferTo", "spayAccount"].forEach(id => {
+          const el = byId(id);
+          if (!el) return;
+          const prev = el.value;
+          el.innerHTML = opts;
+          if (prev && accState.map[prev]) {
+            el.value = prev;
+          } else if (id === "outAccount" && db.prefs.lastOutAccountId && accState.map[db.prefs.lastOutAccountId]) {
+            el.value = db.prefs.lastOutAccountId;
+          } else if (id === "inAccount" && db.prefs.lastInAccountId && accState.map[db.prefs.lastInAccountId]) {
+            el.value = db.prefs.lastInAccountId;
+          } else if (id === "xferTo" && accState.list.length > 1) {
+            const sav = accState.list.find(a => a.type === "Savings") || accState.list[1];
+            el.value = sav.id;
+          } else if (id === "spayAccount" && accState.list.length > 1) {
+            const ew = accState.list.find(a => a.type === "E-Wallet") || accState.list[0];
+            el.value = ew.id;
+          }
+        });
+
+        const txAccEl = byId("txAccountFilter");
+        if (txAccEl) {
+          const prevF = ui.txAccFilter;
+          txAccEl.innerHTML = `<option value="all">All Accounts</option>` + accState.list.map(a =>
+            `<option value="${esc(a.id)}">${esc(a.name)} (${php(a.balance)})</option>`
+          ).join("");
+          txAccEl.value = (prevF !== "all" && accState.map[prevF]) ? prevF : "all";
+          ui.txAccFilter = txAccEl.value;
+        }
+
+        checkWarnings(accState);
+      }
+
+      function checkWarnings(accState) {
+        const outAmt = parseFloat(byId("outAmount").value) || 0;
+        const outAcc = accState.map[byId("outAccount").value];
+        const outWarn = byId("outWarnBanner");
+        if (outAcc && outAmt > 0 && outAmt > outAcc.balance + 0.004) {
+          outWarn.textContent = `Heads up: ${php(outAmt)} exceeds ${outAcc.name}'s current balance (${php(outAcc.balance)}). You can still log this expense.`;
+          outWarn.classList.remove("hidden");
+        } else {
+          outWarn.classList.add("hidden");
+        }
+
+        const xfAmt = (parseFloat(byId("xferAmount").value) || 0) + (parseFloat(byId("xferFee").value) || 0);
+        const xfFrom = accState.map[byId("xferFrom").value];
+        const xfWarn = byId("xferWarnBanner");
+        if (xfFrom && xfAmt > 0 && xfAmt > xfFrom.balance + 0.004) {
+          xfWarn.textContent = `Heads up: Transfer + fee (${php(xfAmt)}) exceeds ${xfFrom.name}'s balance (${php(xfFrom.balance)}).`;
+          xfWarn.classList.remove("hidden");
+        } else {
+          xfWarn.classList.add("hidden");
+        }
+      }
+
+      function walletBadge(acc) {
+        if (!acc) return `<span class="badge badge-wallet">Wallet</span>`;
+        return `<span class="badge badge-wallet"><span class="dot" style="background:${esc(acc.color)}"></span>${esc(acc.name)}</span>`;
+      }
+
+      function renderCashFlow(snap) {
+        const statInEl = byId("cfStatIn");
+        const statOutEl = byId("cfStatOut");
+        const netEl = byId("cfStatNet");
+        if (statInEl) statInEl.textContent = php(snap.moneyIn);
+        if (statOutEl) statOutEl.textContent = php(snap.moneyOut);
+        if (netEl) {
+          netEl.textContent = (snap.netFlow > 0 ? "+" : "") + php(snap.netFlow);
+          netEl.className = snap.netFlow > 0 ? "text-emerald" : snap.netFlow < 0 ? "text-rose" : "text-slate";
+        }
+
+        byId("bucketSubtitle").textContent = snap.moneyIn > 0
+          ? `Calculated from ${php(snap.moneyIn)} Money In for ${readableYM(snap.ym)} (Shared expenses count only your share)`
+          : `Log Money In for ${readableYM(snap.ym)} to unlock dynamic Peso targets.`;
+
+        byId("bucketsGrid").innerHTML = snap.buckets.map(b => {
+          const pillCls = b.status === "red" ? "pill-red" : b.status === "amber" ? "pill-amber" : "pill-green";
+          const pctLabel = b.limit === 0 && b.spent > 0 ? "Over (₱0 Limit)" : `${b.pctUsed.toFixed(1)}% used`;
+          const safeText = b.remaining >= 0
+            ? `Safe-to-Spend: ${php(b.remaining)}`
+            : `Over by ${php(Math.abs(b.remaining))}`;
+          const safeCls = b.remaining < 0 ? "text-rose" : (b.status === "amber" ? "text-amber" : "text-emerald");
+
+          return `
+            <div class="bucket-card">
+              <div class="bucket-top">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="bucket-pct">${b.pct}</span>
+                  <strong>${esc(b.label)}</strong>
+                </div>
+                <span class="bucket-pill ${pillCls}">${pctLabel}</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${b.width}%;background:${b.barColor};"></div>
+              </div>
+              <div class="bucket-figures">
+                <span><strong>${php(b.spent)}</strong> of ${php(b.limit)}</span>
+                <strong class="${safeCls}">${safeText}</strong>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        // Build chronological history
+        const accMap = snap.accState.map;
+        const rows = [];
+
+        if (ui.txFilter !== "transfer") {
+          snap.monthTxs.forEach(tx => {
+            if (ui.txFilter === "in" && tx.type !== "in") return;
+            if (ui.txFilter === "out" && tx.type !== "out") return;
+            if (ui.txAccFilter !== "all" && tx.accountId !== ui.txAccFilter) return;
+            rows.push({ kind: "tx", date: tx.date, order: tx.createdAt, tx });
+          });
+        }
+
+        if (ui.txFilter === "all" || ui.txFilter === "transfer") {
+          snap.monthXfers.forEach(xf => {
+            if (ui.txAccFilter !== "all" && xf.fromId !== ui.txAccFilter && xf.toId !== ui.txAccFilter) return;
+            rows.push({ kind: "xf", date: xf.date, order: xf.createdAt, xf });
+          });
+        }
+
+        if (ui.txFilter === "all" || ui.txFilter === "out") {
+          snap.activeInsts.forEach(item => {
+            if (ui.txAccFilter !== "all" && item.walletId !== ui.txAccFilter) return;
+            rows.push({ kind: "spay", date: item.inst.dueDate, order: 1, item });
+          });
+        }
+
+        rows.sort((a, b) => b.date !== a.date ? b.date.localeCompare(a.date) : b.order - a.order);
+
+        const listEl = byId("txListContainer");
+        if (!rows.length) {
+          listEl.innerHTML = `<div class="empty-state">No transactions match for ${readableYM(snap.ym)}.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = rows.map(r => {
+          if (r.kind === "spay") {
+            const { plan, inst, walletId } = r.item;
+            const bMeta = BUCKETS.find(b => b.key === plan.bucket) || BUCKETS[0];
+            return `
+              <div class="tx-item">
+                <div class="tx-left">
+                  <div class="tx-icon spay">SP</div>
+                  <div>
+                    <div class="tx-desc">${esc(plan.itemName)} <span class="badge badge-loan">Installment ${inst.index}/${plan.term}</span></div>
+                    <div class="tx-meta">
+                      <span>Due ${esc(inst.dueDate)}</span>
+                      ${walletBadge(accMap[walletId])}
+                      <span class="badge badge-${esc(plan.bucket)}">${esc(bMeta.label)}</span>
+                      <span class="badge">${inst.paid ? "Paid ✓" : "Unpaid"}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="tx-right">
+                  <span class="tx-amount text-rose">-${php(inst.amount)}</span>
+                </div>
+              </div>
+            `;
+          }
+
+          if (r.kind === "xf") {
+            const xf = r.xf;
+            const fromA = accMap[xf.fromId];
+            const toA = accMap[xf.toId];
+            return `
+              <div class="tx-item">
+                <div class="tx-left">
+                  <div class="tx-icon xfer">⇄</div>
+                  <div>
+                    <div class="tx-desc">${esc(xf.note || "Account Transfer")}</div>
+                    <div class="tx-meta">
+                      <span>${esc(xf.date)}</span>
+                      ${walletBadge(fromA)} <span>→</span> ${walletBadge(toA)}
+                      ${xf.fee > 0 ? `<span class="badge">Fee ${php(xf.fee)}</span>` : ""}
+                      ${xf.countSavings ? `<span class="badge badge-savings">15% Savings</span>` : ""}
+                    </div>
+                  </div>
+                </div>
+                <div class="tx-right">
+                  <span class="tx-amount text-blue">${php(xf.amount)}</span>
+                  <div class="tx-actions-pair">
+                    <button type="button" class="btn-edit" data-edit-xfer="${esc(xf.id)}" title="Edit Transfer">
+                      <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    </button>
+                    <button type="button" class="btn-del" data-del-xfer="${esc(xf.id)}" title="Delete Transfer">
+                      <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          const tx = r.tx;
+          const acc = accMap[tx.accountId];
+          if (tx.type === "in") {
+            return `
+              <div class="tx-item">
+                <div class="tx-left">
+                  <div class="tx-icon in">+</div>
+                  <div>
+                    <div class="tx-desc">${esc(tx.description)}</div>
+                    <div class="tx-meta">
+                      <span>${esc(tx.date)}</span>
+                      ${walletBadge(acc)}
+                      <span class="badge">${esc(tx.source)}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="tx-right">
+                  <span class="tx-amount text-emerald">+${php(tx.amount)}</span>
+                  <div class="tx-actions-pair">
+                    <button type="button" class="btn-edit" data-edit-tx="${esc(tx.id)}" title="Edit Income">
+                      <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    </button>
+                    <button type="button" class="btn-del" data-del-tx="${esc(tx.id)}" title="Delete">
+                      <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          const bMeta = BUCKETS.find(b => b.key === tx.bucket) || BUCKETS[0];
+          const sharedBadge = tx.shared
+            ? `<span class="badge badge-shared">👥 Mine ${php(tx.shared.myShareAmount)} · ${esc(tx.shared.personName)}: ${php(tx.shared.otherShareAmount)} (${tx.shared.settled ? "Paid ✓" : "Unpaid"})</span>`
+            : "";
+
+          return `
+            <div class="tx-item">
+              <div class="tx-left">
+                <div class="tx-icon out">−</div>
+                <div>
+                  <div class="tx-desc">
+                    ${esc(tx.description)}
+                    ${tx.isLoan ? `<span class="badge badge-loan">Loan</span>` : ""}
+                    ${sharedBadge}
+                  </div>
+                  <div class="tx-meta">
+                    <span>${esc(tx.date)}</span>
+                    ${walletBadge(acc)}
+                    <span class="badge">${esc(tx.subcategory)}</span>
+                    <span class="badge badge-${esc(tx.bucket)}">${esc(bMeta.label)}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="tx-right">
+                <div style="text-align:right;">
+                  <div class="tx-amount text-rose">-${php(tx.amount)}</div>
+                  ${tx.shared ? `<div style="font-size:0.7rem;color:var(--text-muted);">Budget: ${php(tx.shared.myShareAmount)}</div>` : ""}
+                </div>
+                <div class="tx-actions-pair">
+                  <button type="button" class="btn-edit" data-edit-tx="${esc(tx.id)}" title="Edit Expense">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  </button>
+                  <button type="button" class="btn-del" data-del-tx="${esc(tx.id)}" title="Delete">
+                    <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      /* ---------------- VIEW 2: ACCOUNTS ---------------- */
+      function renderAccounts(accState) {
+        byId("headerNetWorthVal").textContent = php(accState.netWorth);
+        byId("accKpiNetWorth").textContent = php(accState.netWorth);
+        byId("accKpiCountNote").textContent = `Across ${accState.list.length} active account${accState.list.length === 1 ? "" : "s"}`;
+        byId("accKpiLiquid").textContent = php(accState.liquid);
+        byId("accKpiInvest").textContent = php(accState.invest);
+        const invPct = accState.netWorth > 0 ? Math.max(0, (accState.invest / accState.netWorth) * 100) : 0;
+        byId("accKpiInvestShare").textContent = `${invPct.toFixed(1)}% of net worth`;
+
+        const filtered = accState.list.filter(a => ui.accTypeFilter === "all" || a.type === ui.accTypeFilter);
+        const grid = byId("accountsGrid");
+
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No accounts in this type filter. Click "+ Add Account" to create one.</div>`;
+        } else {
+          grid.innerHTML = filtered.map(a => {
+            const initials = a.name.trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "W";
+            return `
+              <div class="wallet-card">
+                <div class="wallet-bar" style="background:${esc(a.color)}"></div>
+                <div>
+                  <div class="wallet-head">
+                    <div class="wallet-avatar" style="background:${esc(a.color)}">${esc(initials)}</div>
+                    <div>
+                      <div class="wallet-name">${esc(a.name)}</div>
+                      <span class="wallet-type">${esc(a.type)}</span>
+                    </div>
+                  </div>
+                  <div class="wallet-bal-box" style="margin-top:12px;">
+                    <div class="stat-label">Live Balance</div>
+                    <div class="wallet-bal-val ${a.balance < 0 ? "text-rose" : "text-slate"}">${php(a.balance)}</div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.76rem;margin-top:8px;color:var(--text-secondary);">
+                    <span>${readableYM(ui.ym)}:</span>
+                    <span><strong class="text-emerald">+${php(a.monthIn)}</strong> / <strong class="text-rose">-${php(a.monthOut)}</strong></span>
+                  </div>
+                </div>
+                <div class="wallet-actions">
+                  <button type="button" class="btn-sm" data-filter-wallet="${esc(a.id)}">History</button>
+                  <button type="button" class="btn-sm" data-edit-acc="${esc(a.id)}">Edit</button>
+                  <button type="button" class="btn-sm danger" data-del-acc="${esc(a.id)}">Delete</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        // Distribution by Type
+        const typeTotals = Object.keys(ACCOUNT_TYPE_COLORS).map(type => {
+          const sum = round2(accState.list.filter(a => a.type === type).reduce((s, a) => s + Math.max(0, a.balance), 0));
+          return { type, balance: sum, color: ACCOUNT_TYPE_COLORS[type] };
+        });
+        const posTotal = round2(typeTotals.reduce((s, t) => s + t.balance, 0));
+
+        byId("accountsDistPills").innerHTML = typeTotals.map(t => {
+          const p = posTotal > 0 ? ((t.balance / posTotal) * 100).toFixed(1) : "0.0";
+          return `<span class="dist-pill"><span class="dot" style="background:${t.color}"></span>${esc(t.type)}: <strong>${php(t.balance)}</strong> (${p}%)</span>`;
+        }).join("");
+
+        if (ui.view === "accounts") {
+          drawAccountDistCanvas(typeTotals, posTotal);
+        }
+      }
+
+      function drawAccountDistCanvas(typeTotals, posTotal) {
+        const canvas = byId("canvasAccountsDist");
+        if (!canvas) return;
+        const w = Math.max(canvas.clientWidth || 300, 220);
+        const h = 48;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(0, 10, w, 28, 8) : ctx.rect(0, 10, w, 28);
+        ctx.fill();
+
+        if (posTotal <= 0) {
+          ctx.fillStyle = "#64748b";
+          ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("Add a starting balance or log Money In to view wallet distribution", w / 2, 24);
+          return;
+        }
+
+        let x = 0;
+        typeTotals.filter(t => t.balance > 0).forEach(t => {
+          const segW = (t.balance / posTotal) * w;
+          ctx.fillStyle = t.color;
+          ctx.fillRect(x, 10, segW, 28);
+          x += segW;
+        });
+      }
+
+      /* ---------------- VIEW 3: OVERVIEW & CHARTS ---------------- */
+      function setupHiDPICanvas(canvas) {
+        const w = Math.max(canvas.clientWidth || 300, 220);
+        const h = Math.max(canvas.clientHeight || 250, 220);
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        return { ctx, w, h };
+      }
+
+      function renderOverview(snap) {
+        byId("ovKpiIn").textContent = php(snap.moneyIn);
+        byId("ovKpiInNote").textContent = readableYM(snap.ym);
+        byId("ovKpiOut").textContent = php(snap.moneyOut);
+        const netEl = byId("ovKpiNet");
+        netEl.textContent = (snap.netFlow > 0 ? "+" : "") + php(snap.netFlow);
+        netEl.className = "stat-val " + (snap.netFlow > 0 ? "text-emerald" : snap.netFlow < 0 ? "text-rose" : "text-slate");
+        byId("ovKpiSavings").textContent = `${snap.savingsRate.toFixed(1)}%`;
+
+        if (ui.view !== "overview") return;
+
+        // 1. Donut Chart
+        const donutCanvas = byId("canvasDonut");
+        const donutEmpty = byId("donutEmpty");
+        const donutLegend = byId("donutLegend");
+        let items = [];
+
+        if (ui.donutMode === "bucket") {
+          items = snap.buckets.filter(b => b.spent > 0).map(b => ({ label: `${b.label} (${b.pct})`, val: b.spent, color: b.color }));
+        } else if (ui.donutMode === "account") {
+          items = Object.entries(snap.byWallet).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([id, v], i) => {
+            const acc = snap.accState.map[id];
+            return { label: acc ? acc.name : "Wallet", val: v, color: acc ? acc.color : PALETTE[i % PALETTE.length] };
+          });
+        } else {
+          items = Object.entries(snap.bySubcat).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v], i) => ({
+            label: k, val: v, color: PALETTE[i % PALETTE.length]
+          }));
+        }
+
+        const total = round2(items.reduce((s, i) => s + i.val, 0));
+        if (total <= 0) {
+          donutCanvas.classList.add("hidden");
+          donutEmpty.classList.remove("hidden");
+          donutLegend.innerHTML = "";
+        } else {
+          donutCanvas.classList.remove("hidden");
+          donutEmpty.classList.add("hidden");
+          const { ctx, w, h } = setupHiDPICanvas(donutCanvas);
+          const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.4, ir = r * 0.62;
+          let ang = -Math.PI / 2;
+          items.forEach(it => {
+            const sweep = (it.val / total) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, r, ang, ang + sweep);
+            ctx.closePath();
+            ctx.fillStyle = it.color;
+            ctx.fill();
+            ang += sweep;
+          });
+          ctx.beginPath();
+          ctx.arc(cx, cy, ir, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#64748b";
+          ctx.font = "600 11px -apple-system, sans-serif";
+          ctx.fillText("TOTAL", cx, cy - 10);
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "700 14px -apple-system, sans-serif";
+          ctx.fillText(php(total), cx, cy + 9);
+
+          donutLegend.innerHTML = items.map(it => {
+            const p = ((it.val / total) * 100).toFixed(1);
+            return `<div class="legend-item"><span><span class="dot" style="background:${it.color};margin-right:7px;"></span><strong>${esc(it.label)}</strong></span><span>${php(it.val)} (${p}%)</span></div>`;
+          }).join("");
+        }
+
+        // 2. Target vs Actual Grouped Bar Chart
+        const barCanvas = byId("canvasTargetBar");
+        const { ctx, w, h } = setupHiDPICanvas(barCanvas);
+        const padL = 54, padR = 16, padT = 30, padB = 38;
+        const pw = Math.max(w - padL - padR, 100), ph = Math.max(h - padT - padB, 100);
+        let maxV = 0;
+        snap.buckets.forEach(b => { maxV = Math.max(maxV, b.limit, b.spent); });
+        maxV = maxV > 0 ? maxV * 1.15 : 1000;
+
+        ctx.font = "600 11px -apple-system, sans-serif";
+        ctx.fillStyle = "#cbd5e1"; ctx.fillRect(padL, 8, 12, 10);
+        ctx.fillStyle = "#475569"; ctx.fillText("Target", padL + 16, 17);
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(padL + 75, 8, 12, 10);
+        ctx.fillStyle = "#475569"; ctx.fillText("Actual", padL + 91, 17);
+
+        for (let i = 0; i <= 4; i++) {
+          const y = padT + ph - (i / 4) * ph;
+          ctx.strokeStyle = i === 0 ? "#cbd5e1" : "#f1f5f9";
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+          const v = (maxV * i) / 4;
+          ctx.fillStyle = "#64748b";
+          ctx.font = "500 10px -apple-system, sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(v >= 1000 ? "₱" + (v / 1000).toFixed(0) + "k" : "₱" + Math.round(v), padL - 6, y + 3);
+        }
+
+        const gw = pw / snap.buckets.length;
+        const bw = Math.min(24, gw * 0.28);
+        snap.buckets.forEach((b, idx) => {
+          const cx = padL + idx * gw + gw / 2;
+          const th = (b.limit / maxV) * ph;
+          const ah = (b.spent / maxV) * ph;
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fillRect(cx - bw - 3, padT + ph - th, bw, th);
+          ctx.fillStyle = b.barColor;
+          ctx.fillRect(cx + 3, padT + ph - ah, bw, ah);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "600 11px -apple-system, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(b.label.split(" ")[0], cx, padT + ph + 16);
+          ctx.fillStyle = "#64748b";
+          ctx.fillText(b.pct, cx, padT + ph + 29);
+        });
+
+        byId("targetBarLegend").innerHTML = snap.buckets.map(b =>
+          `<div class="legend-item"><span><span class="dot" style="background:${b.barColor};margin-right:7px;"></span><strong>${esc(b.label)} (${b.pct})</strong></span><span>${php(b.spent)} / ${php(b.limit)}</span></div>`
+        ).join("");
+      }
+
+      /* ---------------- VIEW 4: LOANS & SPAYLATER ---------------- */
+      function updateSpayPreview() {
+        const p = Math.max(0, parseFloat(byId("spayPrincipal").value) || 0);
+        const t = parseInt(byId("spayTerm").value, 10) || 1;
+        const r = Math.max(0, parseFloat(byId("spayInterest").value) || 0);
+        const monthly = round2((p / t) + p * (r / 100));
+        const total = round2(monthly * t);
+        const interest = round2(Math.max(0, total - p));
+        byId("spayPrevMonthly").textContent = php(monthly);
+        byId("spayPrevTotal").textContent = php(total);
+        byId("spayPrevInterest").textContent = php(interest);
+        return { p, t, r, monthly, total };
+      }
+
+      function renderSharedReceivables(accState) {
+        const accMap = accState.map;
+        const unpaidGroups = new Map();
+        const settledItems = [];
+
+        db.transactions.forEach(tx => {
+          if (tx.type !== "out" || !tx.shared || !(tx.shared.otherShareAmount > 0)) return;
+          if (tx.shared.settled) {
+            settledItems.push(tx);
+          } else {
+            const pKey = normalizePersonKey(tx.shared.personName);
+            if (!unpaidGroups.has(pKey)) {
+              unpaidGroups.set(pKey, {
+                personKey: pKey,
+                displayName: formatPersonDisplay(tx.shared.personName),
+                totalOwed: 0,
+                items: []
+              });
+            }
+            const g = unpaidGroups.get(pKey);
+            g.totalOwed = round2(g.totalOwed + tx.shared.otherShareAmount);
+            g.items.push(tx);
+          }
+        });
+
+        const listEl = byId("sharedReceivablesList");
+        if (!unpaidGroups.size) {
+          listEl.innerHTML = `<div class="empty-state">No unpaid shared expenses right now. Toggle "👥 Shared Expense" when logging Money Out to track splits here.</div>`;
+        } else {
+          const groupsArr = Array.from(unpaidGroups.values()).sort((a, b) => b.totalOwed - a.totalOwed);
+          listEl.innerHTML = groupsArr.map(g => {
+            g.items.sort((a, b) => b.date.localeCompare(a.date));
+            const chosenWallet = (ui.receiveWalletsByPerson[g.personKey] && accMap[ui.receiveWalletsByPerson[g.personKey]])
+              ? ui.receiveWalletsByPerson[g.personKey]
+              : (g.items[0].accountId || accState.list[0].id);
+
+            const walletOptions = accState.list.map(a =>
+              `<option value="${esc(a.id)}" ${a.id === chosenWallet ? "selected" : ""}>${esc(a.name)} (${php(a.balance)})</option>`
+            ).join("");
+
+            const rowsHtml = g.items.map(tx => {
+              const paidFrom = accMap[tx.accountId];
+              return `
+                <div class="tx-item">
+                  <div class="tx-left">
+                    <div class="tx-icon xfer">👥</div>
+                    <div>
+                      <div class="tx-desc">${esc(tx.description)} <span class="badge">${esc(tx.subcategory)}</span></div>
+                      <div class="tx-meta">
+                        <span>${esc(tx.date)}</span>
+                        <span>Paid ${php(tx.amount)} via</span> ${walletBadge(paidFrom)}
+                        <span>· Mine: ${php(tx.shared.myShareAmount)} (${tx.shared.mySharePct}%)</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="tx-right">
+                    <span class="tx-amount text-blue">${php(tx.shared.otherShareAmount)}</span>
+                    <button type="button" class="btn-paid-toggle" data-settle-shared="${esc(tx.id)}" data-person-key="${esc(g.personKey)}">Mark Paid</button>
+                  </div>
+                </div>
+              `;
+            }).join("");
+
+            return `
+              <div class="person-card">
+                <div class="person-header">
+                  <div>
+                    <div style="font-size:1.02rem;font-weight:800;">${esc(g.displayName)}</div>
+                    <div class="section-subtitle">${g.items.length} unpaid shared item${g.items.length === 1 ? "" : "s"}</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="stat-label">Total Unpaid Share</div>
+                    <div class="person-owe-total">${php(g.totalOwed)}</div>
+                  </div>
+                </div>
+
+                <div class="person-settle-bar">
+                  <label style="font-size:0.77rem;font-weight:700;color:var(--text-secondary);">Receive Into Account:</label>
+                  <select class="select-compact" style="flex:1;min-width:160px;" data-recv-wallet-person="${esc(g.personKey)}">
+                    ${walletOptions}
+                  </select>
+                  <button type="button" class="btn-primary btn-emerald btn-inline" data-settle-person-all="${esc(g.personKey)}">
+                    Settle All (${php(g.totalOwed)})
+                  </button>
+                </div>
+
+                <div class="tx-list">${rowsHtml}</div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        // Settled History Drawer
+        const settledToggleBtn = byId("btnToggleSettledShared");
+        settledToggleBtn.textContent = `Settled History (${settledItems.length})`;
+        settledToggleBtn.classList.toggle("active", ui.showSettledShared);
+        byId("sharedSettledDrawer").classList.toggle("hidden", !ui.showSettledShared);
+
+        const settledListEl = byId("sharedSettledList");
+        if (!settledItems.length) {
+          settledListEl.innerHTML = `<div class="empty-state">No settled shared reimbursements yet.</div>`;
+        } else {
+          settledItems.sort((a, b) => String(b.shared.settledDate || b.date).localeCompare(String(a.shared.settledDate || a.date)));
+          settledListEl.innerHTML = settledItems.map(tx => {
+            const recvAcc = accMap[tx.shared.settledAccountId || tx.accountId];
+            return `
+              <div class="tx-item">
+                <div class="tx-left">
+                  <div class="tx-icon in">✓</div>
+                  <div>
+                    <div class="tx-desc">${esc(tx.shared.personName)} — ${esc(tx.description)}</div>
+                    <div class="tx-meta">
+                      <span>Settled ${esc(tx.shared.settledDate || tx.date)}</span>
+                      <span>Added to</span> ${walletBadge(recvAcc)}
+                    </div>
+                  </div>
+                </div>
+                <div class="tx-right">
+                  <span class="tx-amount text-emerald">+${php(tx.shared.otherShareAmount)}</span>
+                  <button type="button" class="btn-paid-toggle" data-undo-shared="${esc(tx.id)}">Undo</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      function renderLoans(accState) {
+        renderSharedReceivables(accState);
+
+        const accMap = accState.map;
+        const plansEl = byId("spayPlansList");
+
+        if (!db.spayLoans.length) {
+          plansEl.innerHTML = `<div class="empty-state">No SPayLater plans scheduled yet.</div>`;
+        } else {
+          plansEl.innerHTML = db.spayLoans.map(plan => {
+            const bMeta = BUCKETS.find(b => b.key === plan.bucket) || BUCKETS[0];
+            const paidCount = plan.installments.filter(i => i.paid).length;
+            const remBal = round2(plan.installments.filter(i => !i.paid).reduce((s, i) => s + i.amount, 0));
+
+            const chips = plan.installments.map(inst => {
+              const cls = ["sched-chip", inst.ym === ui.ym ? "active-cycle" : "", inst.paid ? "paid-chip" : ""].filter(Boolean).join(" ");
+              const wOpts = accState.list.map(a =>
+                `<option value="${esc(a.id)}" ${a.id === (inst.accountId || plan.accountId) ? "selected" : ""}>${esc(a.name)}</option>`
+              ).join("");
+
+              return `
+                <div class="${cls}">
+                  <div style="display:flex;justify-content:space-between;font-weight:700;">
+                    <span>#${inst.index} · ${esc(inst.dueDate)}</span>
+                    <span>${php(inst.amount)}</span>
+                  </div>
+                  <div class="sched-controls">
+                    <select class="sched-select" data-spay-wallet="${esc(plan.id)}" data-spay-idx="${inst.index}" ${inst.paid ? "disabled" : ""}>
+                      ${wOpts}
+                    </select>
+                    <button type="button" class="btn-paid-toggle ${inst.paid ? "is-paid" : ""}" data-spay-toggle="${esc(plan.id)}" data-spay-idx="${inst.index}">
+                      ${inst.paid ? "Paid ✓" : "Mark Paid"}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join("");
+
+            return `
+              <div class="plan-card">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                  <div>
+                    <strong style="font-size:1rem;">${esc(plan.itemName)}</strong>
+                    <div class="tx-meta">
+                      <span class="badge badge-${esc(plan.bucket)}">${esc(bMeta.label)}</span>
+                      <span class="badge">${paidCount}/${plan.term} Paid</span>
+                      <span class="badge">Remaining: ${php(remBal)}</span>
+                    </div>
+                  </div>
+                  <button type="button" class="btn-del" data-del-plan="${esc(plan.id)}" title="Delete Plan">
+                    <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                  </button>
+                </div>
+                <div class="sched-grid">${chips}</div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        // Unified Loan Ledger
+        const entries = [];
+        db.transactions.forEach(tx => {
+          if (tx.type === "out" && tx.isLoan && (ui.loanScope === "all" || tx.ym === ui.ym)) {
+            entries.push({ date: tx.date, amount: tx.amount, desc: tx.description, wallet: accMap[tx.accountId], bucket: tx.bucket, tag: "Loan Expense" });
+          }
+        });
+        db.spayLoans.forEach(plan => {
+          plan.installments.forEach(inst => {
+            if (ui.loanScope === "all" || inst.ym === ui.ym) {
+              entries.push({
+                date: inst.dueDate,
+                amount: inst.amount,
+                desc: `${plan.itemName} (${inst.index}/${plan.term})`,
+                wallet: accMap[inst.accountId || plan.accountId],
+                bucket: plan.bucket,
+                tag: inst.paid ? "SPayLater · Paid" : "SPayLater · Unpaid"
+              });
+            }
+          });
+        });
+
+        entries.sort((a, b) => b.date.localeCompare(a.date));
+        const sum = round2(entries.reduce((s, e) => s + e.amount, 0));
+        byId("loanSumLabel").textContent = ui.loanScope === "all" ? "Unified Loan Activity (All Time)" : `Unified Loan Activity (${readableYM(ui.ym)})`;
+        byId("loanSumVal").textContent = php(sum);
+
+        const ledgerEl = byId("loanLedgerList");
+        if (!entries.length) {
+          ledgerEl.innerHTML = `<div class="empty-state">No loan-tagged expenses or SPayLater items found.</div>`;
+        } else {
+          ledgerEl.innerHTML = entries.map(e => {
+            const bMeta = BUCKETS.find(b => b.key === e.bucket) || BUCKETS[0];
+            return `
+              <div class="tx-item">
+                <div class="tx-left">
+                  <div class="tx-icon spay">LN</div>
+                  <div>
+                    <div class="tx-desc">${esc(e.desc)}</div>
+                    <div class="tx-meta">
+                      <span>${esc(e.date)}</span>
+                      ${walletBadge(e.wallet)}
+                      <span class="badge badge-${esc(e.bucket)}">${esc(bMeta.label)}</span>
+                      <span class="badge badge-loan">${esc(e.tag)}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="tx-right">
+                  <span class="tx-amount text-rose">${php(e.amount)}</span>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      /* ---------------- MASTER RENDER & NAVIGATION ---------------- */
+      function renderAll() {
+        byId("cycleMonthPicker").value = ui.ym;
+        renderSubcatPills();
+        renderPartnerQuickSuggestions();
+        syncDateNoteSummaries();
+        updateSharedPreview();
+
+        const accState = computeAccounts();
+        syncAccountDropdowns(accState);
+        const snap = computeMonth(accState);
+
+        renderCashFlow(snap);
+        renderAccounts(accState);
+        renderOverview(snap);
+        renderLoans(accState);
+      }
+
+      function setView(viewName) {
+        ui.view = viewName;
+        ["cashflow", "accounts", "overview", "loans"].forEach(v => {
+          const sec = byId("view-" + v);
+          if (sec) sec.classList.toggle("hidden", v !== viewName);
+        });
+        document.querySelectorAll("[data-nav-view]").forEach(btn => {
+          btn.classList.toggle("active", btn.getAttribute("data-nav-view") === viewName);
+        });
+        renderAll();
+      }
+
+      function setMonth(newYM) {
+        if (!/^\d{4}-\d{2}$/.test(newYM)) return;
+        ui.ym = newYM;
+        const d = defaultDateForYM(newYM);
+        byId("inDate").value = d;
+        byId("outDate").value = d;
+        byId("xferDate").value = d;
+        byId("spayStartYM").value = newYM;
+        syncDateNoteSummaries();
+        renderAll();
+      }
+
+      function renderSwatches() {
+        byId("accSwatches").innerHTML = SWATCHES.map(c =>
+          `<button type="button" class="swatch-btn ${ui.swatch === c ? "selected" : ""}" data-swatch="${c}" style="background:${c}"></button>`
+        ).join("");
+      }
+
+      function openAccountModal(editAcc) {
+        if (editAcc) {
+          byId("accountModalTitle").textContent = "Edit Account";
+          byId("accEditId").value = editAcc.id;
+          byId("accName").value = editAcc.name;
+          byId("accType").value = editAcc.type;
+          byId("accStartBal").value = editAcc.startingBalance;
+          ui.swatch = editAcc.color;
+        } else {
+          byId("accountModalTitle").textContent = "Add Account";
+          byId("accEditId").value = "";
+          byId("accName").value = "";
+          byId("accType").value = "Digital Bank";
+          byId("accStartBal").value = "0";
+          ui.swatch = SWATCHES[1];
+        }
+        renderSwatches();
+        byId("accountModal").classList.remove("hidden");
+      }
+
+      function openEditRecordModal(kind, id) {
+        const accState = computeAccounts();
+        const walletOpts = accState.list.map(a =>
+          `<option value="${esc(a.id)}">${esc(a.name)} (${esc(a.type)}) — ${php(a.balance)}</option>`
+        ).join("");
+        ["editTxAccount", "editSharedSettledAcc", "editXferFrom", "editXferTo"].forEach(selId => {
+          byId(selId).innerHTML = walletOpts;
+        });
+        byId("editTxSubcat").innerHTML = SUBCATEGORIES.map(s =>
+          `<option value="${esc(s.name)}">${esc(s.name)}</option>`
+        ).join("");
+
+        byId("editRecKind").value = kind;
+        byId("editRecId").value = id;
+
+        if (kind === "xf") {
+          const xf = db.transfers.find(x => x.id === id);
+          if (!xf) return;
+          byId("editRecordTitle").textContent = "Edit Transfer";
+          byId("editTxFields").classList.add("hidden");
+          byId("editXferFields").classList.remove("hidden");
+
+          byId("editRecDate").value = xf.date;
+          byId("editRecAmount").value = xf.amount;
+          byId("editXferFrom").value = xf.fromId;
+          byId("editXferTo").value = xf.toId;
+          byId("editXferFee").value = xf.fee;
+          byId("editXferNote").value = xf.note || "";
+          byId("editXferSavings").checked = Boolean(xf.countSavings);
+        } else {
+          const tx = db.transactions.find(t => t.id === id);
+          if (!tx) return;
+          byId("editTxFields").classList.remove("hidden");
+          byId("editXferFields").classList.add("hidden");
+
+          byId("editRecDate").value = tx.date;
+          byId("editRecAmount").value = tx.amount;
+          byId("editTxAccount").value = tx.accountId;
+          byId("editTxDesc").value = tx.description || "";
+
+          if (tx.type === "in") {
+            byId("editRecordTitle").textContent = "Edit Money In";
+            byId("editTxInGroup").classList.remove("hidden");
+            byId("editTxOutGroup").classList.add("hidden");
+            byId("editTxSource").value = tx.source || "Salary";
+          } else {
+            byId("editRecordTitle").textContent = "Edit Money Out";
+            byId("editTxInGroup").classList.add("hidden");
+            byId("editTxOutGroup").classList.remove("hidden");
+            byId("editTxSubcat").value = SUBCATEGORIES.some(s => s.name === tx.subcategory) ? tx.subcategory : "Food";
+            byId("editTxBucket").value = tx.bucket || "needs";
+            byId("editTxIsLoan").checked = Boolean(tx.isLoan);
+
+            const hasShared = Boolean(tx.shared);
+            byId("editTxIsShared").checked = hasShared;
+            byId("editTxSharedBox").classList.toggle("hidden", !hasShared);
+            byId("editSharedPerson").value = hasShared ? tx.shared.personName : (db.prefs.lastSharedPerson || "");
+            byId("editSharedMyAmt").value = hasShared ? tx.shared.myShareAmount : round2(tx.amount * 0.5);
+            byId("editSharedSettled").checked = hasShared ? Boolean(tx.shared.settled) : false;
+            byId("editSharedSettledMeta").classList.toggle("hidden", !(hasShared && tx.shared.settled));
+            byId("editSharedSettledAcc").value = (hasShared && tx.shared.settledAccountId) ? tx.shared.settledAccountId : tx.accountId;
+            byId("editSharedSettledDate").value = (hasShared && tx.shared.settledDate) ? tx.shared.settledDate : tx.date;
+          }
+        }
+
+        byId("editRecordModal").classList.remove("hidden");
+      }
+
+      /* ---------------- INITIALIZATION & EVENT LISTENERS ---------------- */
+      function init() {
+        loadDB();
+        selectSubcategory("Food");
+        if (db.prefs.lastSharedPerson) {
+          byId("sharedPersonInput").value = db.prefs.lastSharedPerson;
+        }
+        setMonth(currentYM);
+        updateSpayPreview();
+
+        // Cycle Switcher
+        byId("btnPrevMonth").addEventListener("click", () => setMonth(shiftYM(ui.ym, -1)));
+        byId("btnNextMonth").addEventListener("click", () => setMonth(shiftYM(ui.ym, 1)));
+        byId("btnTodayMonth").addEventListener("click", () => setMonth(currentYM));
+        byId("cycleMonthPicker").addEventListener("change", e => { if (e.target.value) setMonth(e.target.value); });
+        byId("btnHeaderNetWorth").addEventListener("click", () => setView("accounts"));
+
+        // Top Segmented Quick-Logger Mode Toggle
+        byId("btnModeOut").addEventListener("click", () => setQuickMode("out"));
+        byId("btnModeIn").addEventListener("click", () => setQuickMode("in"));
+
+        // Quick Toggles: Shared Expense, Loan Tag, Collapsible Date/Note Drawers
+        byId("btnToggleShared").addEventListener("click", () => {
+          const cb = byId("outIsShared");
+          cb.checked = !cb.checked;
+          byId("btnToggleShared").classList.toggle("active", cb.checked);
+          byId("sharedSplitDrawer").classList.toggle("hidden", !cb.checked);
+          if (cb.checked && !byId("sharedPersonInput").value && db.prefs.lastSharedPerson) {
+            byId("sharedPersonInput").value = db.prefs.lastSharedPerson;
+          }
+          renderPartnerQuickSuggestions();
+          updateSharedPreview();
+        });
+
+        byId("btnToggleLoanTag").addEventListener("click", () => {
+          const cb = byId("outIsLoan");
+          cb.checked = !cb.checked;
+          byId("btnToggleLoanTag").classList.toggle("active", cb.checked);
+        });
+
+        byId("btnToggleOutDetails").addEventListener("click", () => {
+          const drawer = byId("outDetailsDrawer");
+          drawer.classList.toggle("hidden");
+          byId("btnToggleOutDetails").classList.toggle("active", !drawer.classList.contains("hidden"));
+        });
+
+        byId("btnToggleInDetails").addEventListener("click", () => {
+          const drawer = byId("inDetailsDrawer");
+          drawer.classList.toggle("hidden");
+          byId("btnToggleInDetails").classList.toggle("active", !drawer.classList.contains("hidden"));
+        });
+
+        byId("btnToggleSettledShared").addEventListener("click", () => {
+          ui.showSettledShared = !ui.showSettledShared;
+          renderAll();
+        });
+
+        // Live Warnings, Shared Split Preview & Date/Note Summaries
+        ["outAmount", "outAccount", "xferAmount", "xferFee", "xferFrom"].forEach(id => {
+          const el = byId(id);
+          if (!el) return;
+          el.addEventListener("input", () => {
+            checkWarnings(computeAccounts());
+            if (id === "outAmount") updateSharedPreview();
+          });
+          el.addEventListener("change", () => checkWarnings(computeAccounts()));
+        });
+
+        ["sharedPersonInput", "sharedMyPct", "sharedMyAmt"].forEach(id => {
+          const el = byId(id);
+          if (!el) return;
+          el.addEventListener("input", () => {
+            updateSharedPreview();
+            if (id === "sharedPersonInput") renderPartnerQuickSuggestions();
+          });
+        });
+
+        ["outDate", "outDesc", "inDate", "inDesc"].forEach(id => {
+          byId(id).addEventListener("input", syncDateNoteSummaries);
+          byId(id).addEventListener("change", syncDateNoteSummaries);
+        });
+
+        ["spayPrincipal", "spayTerm", "spayInterest"].forEach(id => {
+          byId(id).addEventListener("input", updateSpayPreview);
+          byId(id).addEventListener("change", updateSpayPreview);
+        });
+
+        byId("txAccountFilter").addEventListener("change", e => {
+          ui.txAccFilter = e.target.value;
+          renderAll();
+        });
+
+        // Money In Submit (2-tap ready: defaults description to Source if left blank)
+        byId("formMoneyIn").addEventListener("submit", e => {
+          e.preventDefault();
+          const date = byId("inDate").value || defaultDateForYM(ui.ym);
+          const amount = round2(parseFloat(byId("inAmount").value));
+          const accountId = byId("inAccount").value;
+          const source = byId("inSource").value || "Salary";
+          const description = byId("inDesc").value.trim() || source;
+          if (!date || !(amount > 0)) return toast("Please enter a valid amount.", true);
+
+          db.prefs.lastInAccountId = accountId;
+          const ym = date.slice(0, 7);
+          db.transactions.push({ id: uid("tx"), type: "in", date, ym, amount, accountId, source, description, createdAt: Date.now() });
+          saveDB();
+          byId("inAmount").value = "";
+          byId("inDesc").value = "";
+          ui.ym = ym;
+          renderAll();
+          toast(`Added ${php(amount)} (${source}) to wallet.`);
+        });
+
+        // Money Out Submit (2-3 tap ready + Shared Expense support)
+        byId("formMoneyOut").addEventListener("submit", e => {
+          e.preventDefault();
+          const date = byId("outDate").value || defaultDateForYM(ui.ym);
+          const amount = round2(parseFloat(byId("outAmount").value));
+          const accountId = byId("outAccount").value;
+          const bucket = byId("outBucket").value || "needs";
+          const subcategory = byId("outSubcategory").value || "Food";
+          const description = byId("outDesc").value.trim() || subcategory;
+          const isLoan = byId("outIsLoan").checked;
+          const isShared = byId("outIsShared").checked;
+
+          if (!date || !(amount > 0)) return toast("Please enter a valid expense amount.", true);
+
+          let shared = null;
+          if (isShared) {
+            const rawPartner = formatPersonDisplay(byId("sharedPersonInput").value);
+            if (!rawPartner) {
+              byId("sharedPersonInput").focus();
+              return toast("Enter the other person's name for this Shared Expense.", true);
+            }
+            const { myPct, myAmt: myShareAmount, otherAmt: otherShareAmount } = computeSharedSplitValues(amount);
+            if (!(otherShareAmount > 0)) {
+              return toast("Other person's share must be greater than ₱0.00.", true);
+            }
+            const canonicalPerson = rememberPartnerName(rawPartner);
+            shared = {
+              personName: canonicalPerson,
+              mySharePct: myPct,
+              myShareAmount,
+              otherShareAmount,
+              settled: false,
+              settledDate: null,
+              settledAccountId: accountId
+            };
+          }
+
+          db.prefs.lastOutAccountId = accountId;
+          const ym = date.slice(0, 7);
+          db.transactions.push({
+            id: uid("tx"), type: "out", date, ym, amount, accountId,
+            bucket, subcategory, description, isLoan, shared, createdAt: Date.now()
+          });
+          saveDB();
+
+          byId("outAmount").value = "";
+          byId("outDesc").value = "";
+          byId("outIsLoan").checked = false;
+          byId("btnToggleLoanTag").classList.remove("active");
+          ui.ym = ym;
+          renderAll();
+
+          if (shared) {
+            toast(`Deducted ${php(amount)} · Logged ${php(shared.otherShareAmount)} under ${shared.personName}.`);
+          } else {
+            toast(`Logged ${php(amount)} (${subcategory}).`);
+          }
+        });
+
+        // Transfer Submit (2-tap ready inside Top Quick-Logger)
+        byId("formTransfer").addEventListener("submit", e => {
+          e.preventDefault();
+          const date = byId("xferDate").value || defaultDateForYM(ui.ym);
+          const fromId = byId("xferFrom").value;
+          const toId = byId("xferTo").value;
+          const amount = round2(parseFloat(byId("xferAmount").value));
+          const fee = round2(Math.max(0, parseFloat(byId("xferFee").value) || 0));
+          const note = byId("xferNote").value.trim();
+          const countSavings = byId("xferCountSavings").checked;
+          if (fromId === toId) return toast("From Wallet and To Wallet must be different.", true);
+          if (!date || !(amount > 0)) return toast("Enter a valid transfer date and amount.", true);
+
+          const ym = date.slice(0, 7);
+          db.transfers.push({ id: uid("xf"), date, ym, fromId, toId, amount, fee, note, countSavings, createdAt: Date.now() });
+          saveDB();
+          byId("xferAmount").value = "";
+          byId("xferFee").value = "0";
+          byId("xferNote").value = "";
+          byId("xferCountSavings").checked = false;
+          byId("btnToggleXferSavings").classList.remove("active");
+          ui.ym = ym;
+          syncDateNoteSummaries();
+          renderAll();
+          toast(`Transferred ${php(amount)}.`);
+        });
+
+        // SPayLater Submit
+        byId("formSpay").addEventListener("submit", e => {
+          e.preventDefault();
+          const itemName = byId("spayItem").value.trim();
+          const bucket = byId("spayBucket").value;
+          const startYM = byId("spayStartYM").value || ui.ym;
+          const dueDay = parseInt(byId("spayDueDay").value, 10) || 15;
+          const accountId = byId("spayAccount").value;
+          const { p, t, r, monthly, total } = updateSpayPreview();
+          if (!itemName || !(p > 0)) return toast("Enter item name and valid principal amount.", true);
+
+          const installments = [];
+          for (let i = 0; i < t; i++) {
+            const ym = shiftYM(startYM, i);
+            installments.push({
+              index: i + 1,
+              ym,
+              dueDate: clampDueDate(ym, dueDay),
+              amount: monthly,
+              paid: false,
+              accountId
+            });
+          }
+
+          db.spayLoans.unshift({
+            id: uid("spay"), itemName, bucket, principal: p, term: t, interestRate: r,
+            startYM, dueDay, accountId, monthlyDue: monthly, totalPayable: total, installments
+          });
+          saveDB();
+          byId("spayItem").value = "";
+          byId("spayPrincipal").value = "";
+          updateSpayPreview();
+          renderAll();
+          toast(`Scheduled ${itemName} (${t} mos @ ${php(monthly)}/mo).`);
+        });
+
+        // Account Modal
+        byId("btnOpenAddAccount").addEventListener("click", () => openAccountModal(null));
+        byId("btnCloseAccountModal").addEventListener("click", () => byId("accountModal").classList.add("hidden"));
+        byId("formAccountModal").addEventListener("submit", e => {
+          e.preventDefault();
+          const editId = byId("accEditId").value;
+          const name = byId("accName").value.trim();
+          const type = byId("accType").value;
+          const startingBalance = round2(parseFloat(byId("accStartBal").value) || 0);
+          if (!name) return toast("Account name is required.", true);
+
+          if (editId) {
+            const target = db.accounts.find(a => a.id === editId);
+            if (target) {
+              target.name = name;
+              target.type = type;
+              target.startingBalance = startingBalance;
+              target.color = ui.swatch;
+            }
+            toast("Account updated.");
+          } else {
+            db.accounts.push({ id: uid("acc"), name, type, startingBalance, color: ui.swatch });
+            toast("Account created.");
+          }
+          saveDB();
+          byId("accountModal").classList.add("hidden");
+          renderAll();
+        });
+
+        // Confirm Modal
+        byId("btnConfirmCancel").addEventListener("click", () => {
+          confirmAction = null;
+          byId("confirmModal").classList.add("hidden");
+        });
+        byId("btnConfirmOk").addEventListener("click", () => {
+          const fn = confirmAction;
+          confirmAction = null;
+          byId("confirmModal").classList.add("hidden");
+          if (typeof fn === "function") fn();
+        });
+
+        // Export / Import / Reset
+        byId("btnExportJson").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `pesoflow-backup-${ui.ym}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          toast("Exported JSON backup.");
+        });
+
+        byId("btnImportJson").addEventListener("click", () => byId("fileImportInput").click());
+        byId("fileImportInput").addEventListener("change", e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              db = normalizeDB(JSON.parse(ev.target.result));
+              saveDB();
+              renderAll();
+              toast("Backup restored!");
+            } catch (err) {
+              toast("Invalid JSON backup file.", true);
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = "";
+        });
+
+        byId("btnResetAll").addEventListener("click", () => {
+          askConfirm("Reset All Data", "Erase all transactions, transfers, loans, and reset starter accounts?", () => {
+            db = normalizeDB({});
+            saveDB();
+            renderAll();
+            toast("All records reset.");
+          });
+        });
+
+        // Delegated Clicks & Changes for Dynamic Elements
+        document.addEventListener("click", e => {
+          const navBtn = e.target.closest("[data-nav-view]");
+          if (navBtn) return setView(navBtn.getAttribute("data-nav-view"));
+
+          // 1-Tap Sub-Category Pill (auto-selects matching 50/25/15/10 bucket)
+          const subcatBtn = e.target.closest("[data-pick-subcat]");
+          if (subcatBtn) {
+            selectSubcategory(subcatBtn.getAttribute("data-pick-subcat"));
+            return;
+          }
+
+          // 1-Tap Manual Bucket Override
+          const bucketBtn = e.target.closest("[data-pick-bucket]");
+          if (bucketBtn) {
+            setSelectedBucket(bucketBtn.getAttribute("data-pick-bucket"));
+            return;
+          }
+
+          // 1-Tap Money In Source Pill
+          const srcBtn = e.target.closest("[data-in-src]");
+          if (srcBtn) {
+            const val = srcBtn.getAttribute("data-in-src");
+            byId("inSource").value = val;
+            document.querySelectorAll("[data-in-src]").forEach(b => b.classList.toggle("active", b === srcBtn));
+            return;
+          }
+
+          // Shared Expense Quick Person Chip
+          const personChip = e.target.closest("[data-pick-person]");
+          if (personChip) {
+            byId("sharedPersonInput").value = personChip.getAttribute("data-pick-person");
+            renderPartnerQuickSuggestions();
+            updateSharedPreview();
+            return;
+          }
+
+          // Shared Expense Split Mode (% vs ₱)
+          const modeChip = e.target.closest("[data-share-mode]");
+          if (modeChip) {
+            setSharedSplitMode(modeChip.getAttribute("data-share-mode"));
+            return;
+          }
+
+          // Shared Expense Share Preset Chip
+          const pctChip = e.target.closest("[data-share-pct]");
+          if (pctChip) {
+            const preset = pctChip.getAttribute("data-share-pct");
+            const curMode = byId("sharedSplitMode").value;
+            const total = round2(Math.max(0, parseFloat(byId("outAmount").value) || 0));
+            if (preset === "50") {
+              byId("sharedMyPct").value = "50";
+              byId("sharedMyAmt").value = String(round2(total * 0.5));
+            } else if (preset === "0") {
+              byId("sharedMyPct").value = "0";
+              byId("sharedMyAmt").value = "0";
+            } else {
+              const targetInput = curMode === "php" ? byId("sharedMyAmt") : byId("sharedMyPct");
+              targetInput.focus();
+              targetInput.select();
+            }
+            updateSharedPreview();
+            return;
+          }
+
+          // Mark Single Shared Expense Item Paid
+          const settleSharedBtn = e.target.closest("[data-settle-shared]");
+          if (settleSharedBtn) {
+            const txId = settleSharedBtn.getAttribute("data-settle-shared");
+            const pKey = settleSharedBtn.getAttribute("data-person-key");
+            const tx = db.transactions.find(t => t.id === txId);
+            if (tx && tx.shared && !tx.shared.settled) {
+              const recvId = ui.receiveWalletsByPerson[pKey] || tx.accountId || db.accounts[0].id;
+              tx.shared.settled = true;
+              tx.shared.settledDate = defaultDateForYM(currentYM);
+              tx.shared.settledAccountId = recvId;
+              saveDB();
+              renderAll();
+              const recvName = (db.accounts.find(a => a.id === recvId) || {}).name || "wallet";
+              toast(`Added ${php(tx.shared.otherShareAmount)} from ${tx.shared.personName} into ${recvName}.`);
+            }
+            return;
+          }
+
+          // Settle ALL Unpaid Shared Expenses for One Person
+          const settleAllBtn = e.target.closest("[data-settle-person-all]");
+          if (settleAllBtn) {
+            const pKey = settleAllBtn.getAttribute("data-settle-person-all");
+            const matching = db.transactions.filter(t =>
+              t.type === "out" && t.shared && !t.shared.settled && normalizePersonKey(t.shared.personName) === pKey
+            );
+            if (!matching.length) return;
+            const recvId = ui.receiveWalletsByPerson[pKey] || matching[0].accountId || db.accounts[0].id;
+            const totalSettled = round2(matching.reduce((s, t) => s + t.shared.otherShareAmount, 0));
+            const personLabel = matching[0].shared.personName;
+            const todayDate = defaultDateForYM(currentYM);
+            matching.forEach(t => {
+              t.shared.settled = true;
+              t.shared.settledDate = todayDate;
+              t.shared.settledAccountId = recvId;
+            });
+            saveDB();
+            renderAll();
+            const recvName = (db.accounts.find(a => a.id === recvId) || {}).name || "wallet";
+            toast(`Settled ${php(totalSettled)} from ${personLabel} into ${recvName}!`);
+            return;
+          }
+
+          // Undo Settled Shared Reimbursement
+          const undoSharedBtn = e.target.closest("[data-undo-shared]");
+          if (undoSharedBtn) {
+            const txId = undoSharedBtn.getAttribute("data-undo-shared");
+            const tx = db.transactions.find(t => t.id === txId);
+            if (tx && tx.shared && tx.shared.settled) {
+              tx.shared.settled = false;
+              tx.shared.settledDate = null;
+              saveDB();
+              renderAll();
+              toast(`Reverted ${php(tx.shared.otherShareAmount)} back to unpaid for ${tx.shared.personName}.`);
+            }
+            return;
+          }
+
+          const txFilterBtn = e.target.closest("[data-tx-filter]");
+          if (txFilterBtn) {
+            ui.txFilter = txFilterBtn.getAttribute("data-tx-filter");
+            document.querySelectorAll("[data-tx-filter]").forEach(b => b.classList.toggle("active", b === txFilterBtn));
+            return renderAll();
+          }
+
+          const accTypeBtn = e.target.closest("[data-acc-type]");
+          if (accTypeBtn) {
+            ui.accTypeFilter = accTypeBtn.getAttribute("data-acc-type");
+            document.querySelectorAll("[data-acc-type]").forEach(b => b.classList.toggle("active", b === accTypeBtn));
+            return renderAll();
+          }
+
+          const donutBtn = e.target.closest("[data-donut-mode]");
+          if (donutBtn) {
+            ui.donutMode = donutBtn.getAttribute("data-donut-mode");
+            document.querySelectorAll("[data-donut-mode]").forEach(b => b.classList.toggle("active", b === donutBtn));
+            return renderAll();
+          }
+
+          const loanBtn = e.target.closest("[data-loan-scope]");
+          if (loanBtn) {
+            ui.loanScope = loanBtn.getAttribute("data-loan-scope");
+            document.querySelectorAll("[data-loan-scope]").forEach(b => b.classList.toggle("active", b === loanBtn));
+            return renderAll();
+          }
+
+          const swatchBtn = e.target.closest("[data-swatch]");
+          if (swatchBtn) {
+            ui.swatch = swatchBtn.getAttribute("data-swatch");
+            return renderSwatches();
+          }
+
+          const delTxBtn = e.target.closest("[data-del-tx]");
+          if (delTxBtn) {
+            const id = delTxBtn.getAttribute("data-del-tx");
+            db.transactions = db.transactions.filter(t => t.id !== id);
+            saveDB();
+            renderAll();
+            return toast("Transaction deleted.");
+          }
+
+          const delXfBtn = e.target.closest("[data-del-xfer]");
+          if (delXfBtn) {
+            const id = delXfBtn.getAttribute("data-del-xfer");
+            db.transfers = db.transfers.filter(x => x.id !== id);
+            saveDB();
+            renderAll();
+            return toast("Transfer deleted.");
+          }
+
+          const filterWalletBtn = e.target.closest("[data-filter-wallet]");
+          if (filterWalletBtn) {
+            ui.txAccFilter = filterWalletBtn.getAttribute("data-filter-wallet");
+            ui.txFilter = "all";
+            document.querySelectorAll("[data-tx-filter]").forEach(b => b.classList.toggle("active", b.getAttribute("data-tx-filter") === "all"));
+            return setView("cashflow");
+          }
+
+          const editAccBtn = e.target.closest("[data-edit-acc]");
+          if (editAccBtn) {
+            const acc = db.accounts.find(a => a.id === editAccBtn.getAttribute("data-edit-acc"));
+            if (acc) openAccountModal(acc);
+            return;
+          }
+
+          const delAccBtn = e.target.closest("[data-del-acc]");
+          if (delAccBtn) {
+            if (db.accounts.length <= 1) return toast("Keep at least one active account.", true);
+            const id = delAccBtn.getAttribute("data-del-acc");
+            const acc = db.accounts.find(a => a.id === id);
+            if (!acc) return;
+            askConfirm("Delete Account", `Delete "${acc.name}"? Any linked records will move to your primary account.`, () => {
+              db.accounts = db.accounts.filter(a => a.id !== id);
+              const fallback = db.accounts[0].id;
+              db.transactions.forEach(t => { if (t.accountId === id) t.accountId = fallback; });
+              db.transfers = db.transfers.filter(x => !(x.fromId === id && x.toId === fallback) && !(x.fromId === fallback && x.toId === id));
+              db.transfers.forEach(x => {
+                if (x.fromId === id) x.fromId = fallback;
+                if (x.toId === id) x.toId = fallback;
+              });
+              db.spayLoans.forEach(p => {
+                if (p.accountId === id) p.accountId = fallback;
+                p.installments.forEach(inst => { if (inst.accountId === id) inst.accountId = fallback; });
+              });
+              db.transactions.forEach(t => {
+                if (t.shared && t.shared.settledAccountId === id) t.shared.settledAccountId = fallback;
+              });
+              saveDB();
+              renderAll();
+              toast("Account deleted.");
+            });
+            return;
+          }
+
+          const spayToggle = e.target.closest("[data-spay-toggle]");
+          if (spayToggle) {
+            const plan = db.spayLoans.find(p => p.id === spayToggle.getAttribute("data-spay-toggle"));
+            const idx = Number(spayToggle.getAttribute("data-spay-idx"));
+            if (plan) {
+              const inst = plan.installments.find(i => i.index === idx);
+              if (inst) {
+                inst.paid = !inst.paid;
+                saveDB();
+                renderAll();
+                toast(inst.paid ? `Marked installment #${idx} Paid (deducted from wallet).` : `Marked installment #${idx} Unpaid (restored to wallet).`);
+              }
+            }
+            return;
+          }
+
+          const delPlanBtn = e.target.closest("[data-del-plan]");
+          if (delPlanBtn) {
+            const id = delPlanBtn.getAttribute("data-del-plan");
+            askConfirm("Delete SPayLater Plan", "Remove this SPayLater installment schedule?", () => {
+              db.spayLoans = db.spayLoans.filter(p => p.id !== id);
+              saveDB();
+              renderAll();
+              toast("SPayLater plan removed.");
+            });
+          }
+        });
+
+        document.addEventListener("change", e => {
+          const recvSel = e.target.closest("[data-recv-wallet-person]");
+          if (recvSel) {
+            ui.receiveWalletsByPerson[recvSel.getAttribute("data-recv-wallet-person")] = recvSel.value;
+            return;
+          }
+
+          const spaySel = e.target.closest("[data-spay-wallet]");
+          if (spaySel) {
+            const plan = db.spayLoans.find(p => p.id === spaySel.getAttribute("data-spay-wallet"));
+            const idx = Number(spaySel.getAttribute("data-spay-idx"));
+            if (plan) {
+              const inst = plan.installments.find(i => i.index === idx);
+              if (inst) {
+                inst.accountId = spaySel.value;
+                saveDB();
+                renderAll();
+              }
+            }
+          }
+        });
+
+        // 1. 3rd Segmented Button & Collapsible Transfer Controls
+        byId("btnModeXfer").addEventListener("click", () => setQuickMode("xfer"));
+
+        byId("btnToggleXferSavings").addEventListener("click", () => {
+          const cb = byId("xferCountSavings");
+          cb.checked = !cb.checked;
+          byId("btnToggleXferSavings").classList.toggle("active", cb.checked);
+        });
+
+        byId("btnToggleXferDetails").addEventListener("click", () => {
+          const drawer = byId("xferDetailsDrawer");
+          drawer.classList.toggle("hidden");
+          byId("btnToggleXferDetails").classList.toggle("active", !drawer.classList.contains("hidden"));
+        });
+
+        ["xferDate", "xferFee", "xferNote"].forEach(id => {
+          byId(id).addEventListener("input", syncDateNoteSummaries);
+          byId(id).addEventListener("change", syncDateNoteSummaries);
+        });
+
+        // 2. Cloud Sync Modal & Network Connectivity Auto-Retry
+        byId("btnSyncStatus").addEventListener("click", () => {
+          byId("syncUrlInput").value = syncCfg.url;
+          byId("syncSecretInput").value = syncCfg.secret;
+          byId("syncModalMeta").textContent = syncCfg.lastServerTime
+            ? `Last cloud sync: ${new Date(syncCfg.lastServerTime).toLocaleString()}`
+            : "Paste your Google Apps Script Web App URL (/exec) and Secret Sync Key.";
+          byId("syncModal").classList.remove("hidden");
+        });
+
+        byId("btnCloseSyncModal").addEventListener("click", () => byId("syncModal").classList.add("hidden"));
+
+        byId("formSyncModal").addEventListener("submit", e => {
+          e.preventDefault();
+          syncCfg.url = byId("syncUrlInput").value.trim();
+          syncCfg.secret = byId("syncSecretInput").value;
+          saveSyncCfg();
+          byId("syncModal").classList.add("hidden");
+          if (syncCfg.url && syncCfg.secret) {
+            pullFromCloudOnStartup(false);
+          } else {
+            setSyncBadge("", "Local Only");
+          }
+        });
+
+        byId("btnForcePull").addEventListener("click", () => {
+          syncCfg.url = byId("syncUrlInput").value.trim();
+          syncCfg.secret = byId("syncSecretInput").value;
+          saveSyncCfg();
+          if (!syncCfg.url || !syncCfg.secret) return toast("Enter URL and Secret Key first.", true);
+          askConfirm("Force Pull from Cloud", "Overwrite local browser data with the latest Google Sheets snapshot?", () => {
+            byId("syncModal").classList.add("hidden");
+            pullFromCloudOnStartup(true);
+          });
+        });
+
+        byId("btnForcePush").addEventListener("click", () => {
+          syncCfg.url = byId("syncUrlInput").value.trim();
+          syncCfg.secret = byId("syncSecretInput").value;
+          saveSyncCfg();
+          if (!syncCfg.url || !syncCfg.secret) return toast("Enter URL and Secret Key first.", true);
+          askConfirm("Force Push to Cloud", "Overwrite Google Sheets with this device's current data (a backup snapshot is saved automatically)?", () => {
+            byId("syncModal").classList.add("hidden");
+            pushToCloud(true);
+          });
+        });
+
+        byId("btnDisconnectSync").addEventListener("click", () => {
+          syncCfg.url = "";
+          syncCfg.secret = "";
+          syncCfg.dirty = false;
+          saveSyncCfg();
+          setSyncBadge("", "Local Only");
+          byId("syncModal").classList.add("hidden");
+          toast("Disconnected Cloud Sync. Local data kept intact.");
+        });
+
+        window.addEventListener("online", () => {
+          if (syncCfg.url && syncCfg.secret) {
+            if (syncCfg.dirty) pushToCloud(false);
+            else pullFromCloudOnStartup(false);
+          }
+        });
+        window.addEventListener("offline", () => {
+          if (syncCfg.url && syncCfg.secret) {
+            setSyncBadge("pending", syncCfg.dirty ? "Offline — Pending Sync" : "Offline");
+          }
+        });
+
+        // 3. Edit Record Modal Interactions & In-Place Update
+        byId("btnCloseEditRecord").addEventListener("click", () => byId("editRecordModal").classList.add("hidden"));
+
+        byId("editTxSubcat").addEventListener("change", e => {
+          const mapped = SUBCAT_TO_BUCKET[e.target.value];
+          if (mapped) byId("editTxBucket").value = mapped;
+        });
+
+        byId("editTxIsShared").addEventListener("change", e => {
+          const on = e.target.checked;
+          byId("editTxSharedBox").classList.toggle("hidden", !on);
+          if (on && !byId("editSharedMyAmt").value) {
+            const amt = round2(parseFloat(byId("editRecAmount").value) || 0);
+            byId("editSharedMyAmt").value = round2(amt * 0.5);
+          }
+        });
+
+        byId("editSharedSettled").addEventListener("change", e => {
+          byId("editSharedSettledMeta").classList.toggle("hidden", !e.target.checked);
+        });
+
+        byId("formEditRecord").addEventListener("submit", e => {
+          e.preventDefault();
+          const kind = byId("editRecKind").value;
+          const id = byId("editRecId").value;
+          const date = byId("editRecDate").value;
+          const amount = round2(parseFloat(byId("editRecAmount").value));
+          if (!date || !(amount > 0)) return toast("Enter a valid date and amount.", true);
+
+          if (kind === "xf") {
+            const xf = db.transfers.find(x => x.id === id);
+            if (!xf) return;
+            const fromId = byId("editXferFrom").value;
+            const toId = byId("editXferTo").value;
+            if (fromId === toId) return toast("From Wallet and To Wallet must be different.", true);
+            xf.date = date;
+            xf.ym = date.slice(0, 7);
+            xf.amount = amount;
+            xf.fromId = fromId;
+            xf.toId = toId;
+            xf.fee = round2(Math.max(0, parseFloat(byId("editXferFee").value) || 0));
+            xf.note = byId("editXferNote").value.trim();
+            xf.countSavings = byId("editXferSavings").checked;
+          } else {
+            const tx = db.transactions.find(t => t.id === id);
+            if (!tx) return;
+            tx.date = date;
+            tx.ym = date.slice(0, 7);
+            tx.amount = amount;
+            tx.accountId = byId("editTxAccount").value;
+
+            if (tx.type === "in") {
+              tx.source = byId("editTxSource").value || "Salary";
+              tx.description = byId("editTxDesc").value.trim() || tx.source;
+            } else {
+              tx.subcategory = byId("editTxSubcat").value || "Food";
+              tx.bucket = byId("editTxBucket").value || "needs";
+              tx.description = byId("editTxDesc").value.trim() || tx.subcategory;
+              tx.isLoan = byId("editTxIsLoan").checked;
+
+              if (byId("editTxIsShared").checked) {
+                const rawPartner = formatPersonDisplay(byId("editSharedPerson").value);
+                if (!rawPartner) return toast("Enter the other person's name for Shared Expense.", true);
+                const myShareAmount = round2(Math.min(Math.max(0, amount - 0.01), Math.max(0, parseFloat(byId("editSharedMyAmt").value) || 0)));
+                const otherShareAmount = round2(Math.max(0, amount - myShareAmount));
+                if (!(otherShareAmount > 0)) return toast("Other person's share must be greater than ₱0.00.", true);
+                const settled = byId("editSharedSettled").checked;
+                tx.shared = {
+                  personName: rememberPartnerName(rawPartner),
+                  mySharePct: round2((myShareAmount / amount) * 100),
+                  myShareAmount,
+                  otherShareAmount,
+                  settled,
+                  settledDate: settled ? (byId("editSharedSettledDate").value || defaultDateForYM(currentYM)) : null,
+                  settledAccountId: settled ? (byId("editSharedSettledAcc").value || tx.accountId) : tx.accountId
+                };
+              } else {
+                tx.shared = null;
+              }
+            }
+          }
+
+          saveDB();
+          byId("editRecordModal").classList.add("hidden");
+          renderAll();
+          toast("Record updated.");
+        });
+
+        // Delegated Click Hook for Edit Buttons
+        document.addEventListener("click", e => {
+          const editTxBtn = e.target.closest("[data-edit-tx]");
+          if (editTxBtn) return openEditRecordModal("tx", editTxBtn.getAttribute("data-edit-tx"));
+
+          const editXfBtn = e.target.closest("[data-edit-xfer]");
+          if (editXfBtn) return openEditRecordModal("xf", editXfBtn.getAttribute("data-edit-xfer"));
+        });
+
+        window.addEventListener("resize", () => {
+          if (ui.view === "overview" || ui.view === "accounts") renderAll();
+        });
+
+        // Kick off automatic Cloud Sync check on app startup
+        pullFromCloudOnStartup(false);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
