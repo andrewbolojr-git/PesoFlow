@@ -3548,8 +3548,9 @@
             const sav = accState.list.find(a => a.type === "Savings") || accState.list[1];
             el.value = sav.id;
           } else if (id === "spayAccount") {
-            const preferred = accState.list.find(a => a.name.toLowerCase() === "seabank")
-              || accState.list.find(a => a.type === "Maribank")
+            const preferred = accState.list.find(a => a.name.trim().toLowerCase() === "maribank" && a.type === "Digital Bank")
+              || accState.list.find(a => a.name.trim().toLowerCase() === "maribank")
+              || accState.list.find(a => a.type === "Digital Bank")
               || accState.list[0];
             el.value = preferred.id;
           }
