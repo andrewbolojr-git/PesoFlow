@@ -3547,9 +3547,11 @@
           } else if (id === "xferTo" && accState.list.length > 1) {
             const sav = accState.list.find(a => a.type === "Savings") || accState.list[1];
             el.value = sav.id;
-          } else if (id === "spayAccount" && accState.list.length > 1) {
-            const ew = accState.list.find(a => a.type === "E-Wallet") || accState.list[0];
-            el.value = ew.id;
+          } else if (id === "spayAccount") {
+            const preferred = accState.list.find(a => a.name.toLowerCase() === "seabank")
+              || accState.list.find(a => a.type === "Maribank")
+              || accState.list[0];
+            el.value = preferred.id;
           }
         });
 
