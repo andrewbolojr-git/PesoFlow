@@ -2282,7 +2282,7 @@
           <div class="grid-3">
             <div class="field">
               <label for="spayStartYM">Start Month <span class="req">*</span></label>
-              <input type="month" id="spayStartYM" class="input-control" required />
+              <input type="date" id="spayStartYM" class="input-control" required />
             </div>
             <div class="field">
               <label for="spayDueDay">Due Day (1–31) <span class="req">*</span></label>
@@ -4331,7 +4331,7 @@
         byId("inDate").value = d;
         byId("outDate").value = d;
         byId("xferDate").value = d;
-        byId("spayStartYM").value = newYM;
+        byId("spayStartYM").value = clampDueDate(shiftYM(currentYM, 1), 5);
         syncDateNoteSummaries();
         renderAll();
       }
@@ -4668,7 +4668,7 @@
           e.preventDefault();
           const itemName = byId("spayItem").value.trim();
           const bucket = byId("spayBucket").value;
-          const startYM = byId("spayStartYM").value || ui.ym;
+          const startYM = (byId("spayStartYM").value || shiftYM(currentYM, 1)).slice(0, 7);
           const dueDay = parseInt(byId("spayDueDay").value, 10) || 15;
           const accountId = byId("spayAccount").value;
           const { p, t, r, monthly, total } = updateSpayPreview();
