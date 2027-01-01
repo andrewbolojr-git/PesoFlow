@@ -1601,6 +1601,149 @@
       align-items: center;
       gap: 2px;
     }
+
+    /* ==========================================================================
+       8. MONEY OUT 1-TAP QUICK WALLET BAR
+       ========================================================================== */
+    .out-top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .out-top-grid {
+        grid-template-columns: minmax(190px, 0.85fr) minmax(0, 1.15fr);
+      }
+    }
+
+    .quick-wallet-bar {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .quick-wallet-pill,
+    .quick-wallet-other {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 52px;
+      padding: 6px 9px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      text-align: left;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .quick-wallet-other {
+      position: relative;
+      flex: 0.92 1 0;
+      min-width: 84px;
+    }
+
+    .quick-wallet-pill:hover,
+    .quick-wallet-other:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .quick-wallet-pill.active,
+    .quick-wallet-other.active {
+      background: var(--accent-blue-soft);
+      border-color: var(--accent-blue);
+      color: var(--text-primary);
+    }
+
+    .quick-wallet-other:focus-within {
+      border-color: var(--accent-blue);
+    }
+
+    .qw-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .qw-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-primary);
+    }
+
+    .quick-wallet-pill.active .qw-name,
+    .quick-wallet-other.active .qw-name {
+      color: var(--accent-blue);
+    }
+
+    .qw-caret {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .quick-wallet-other.active .qw-caret {
+      color: var(--accent-blue);
+    }
+
+    .qw-bal {
+      font-size: 0.71rem;
+      font-weight: 600;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-muted);
+    }
+
+    .quick-wallet-pill.active .qw-bal,
+    .quick-wallet-other.active .qw-bal {
+      color: var(--text-secondary);
+    }
+
+    .qw-bal.is-neg {
+      color: var(--rose-dark) !important;
+    }
+
+    .quick-wallet-select-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      font-size: 16px;
+    }
+
+    .wallet-quick-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+      border: 1px solid var(--accent-blue-border);
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      margin-left: 4px;
+    }
   </style>
 </head>
 <body>
@@ -1693,7 +1836,7 @@
 
         <!-- MONEY OUT QUICK FORM (DEFAULT) -->
         <form id="formMoneyOut" class="form-stack">
-          <div class="grid-2">
+          <div class="out-top-grid">
             <div class="field">
               <label for="outAmount">Amount (PHP) <span class="req">*</span></label>
               <div class="hero-amount-wrap">
@@ -1703,7 +1846,33 @@
             </div>
             <div class="field">
               <label for="outAccount">Pay From Wallet <span class="req">*</span></label>
-              <select id="outAccount" class="input-control" style="min-height:52px;font-weight:600;" required></select>
+              <div class="quick-wallet-bar" role="group" aria-label="Quick Wallet Selector">
+                <button type="button" class="quick-wallet-pill" id="btnQuickCash" data-quick-wallet="" aria-pressed="false">
+                  <span class="qw-top">
+                    <span class="dot" id="qwCashDot" style="background:#0f172a"></span>
+                    <span class="qw-name" id="qwCashName">Cash</span>
+                  </span>
+                  <span class="qw-bal" id="qwCashBal">₱0.00</span>
+                </button>
+
+                <button type="button" class="quick-wallet-pill" id="btnQuickDigital" data-quick-wallet="" aria-pressed="false">
+                  <span class="qw-top">
+                    <span class="dot" id="qwDigitalDot" style="background:#ea580c"></span>
+                    <span class="qw-name" id="qwDigitalName">Maya</span>
+                  </span>
+                  <span class="qw-bal" id="qwDigitalBal">₱0.00</span>
+                </button>
+
+                <div class="quick-wallet-other" id="quickOtherWrap" title="Select from all wallets">
+                  <span class="qw-top">
+                    <span class="dot hidden" id="qwOtherDot"></span>
+                    <span class="qw-name" id="qwOtherName">Other</span>
+                    <span class="qw-caret" aria-hidden="true">▾</span>
+                  </span>
+                  <span class="qw-bal" id="qwOtherBal">All wallets</span>
+                  <select id="outAccount" class="quick-wallet-select-overlay" aria-label="Pay From Wallet" required></select>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -2229,6 +2398,13 @@
           <label>Color Tag</label>
           <div id="accSwatches" class="swatch-row"></div>
         </div>
+        <label class="check-row" id="accPinPrimaryRow" for="accPinPrimary">
+          <input type="checkbox" id="accPinPrimary" />
+          <div>
+            <div class="check-title" id="accPinPrimaryTitle">⚡ Set as Primary 1-Tap Digital Wallet</div>
+            <div class="check-sub" id="accPinPrimarySub">Pins this wallet to the Money Out quick switcher</div>
+          </div>
+        </label>
         <div class="modal-actions">
           <button type="button" class="btn-modal" id="btnCloseAccountModal">Cancel</button>
           <button type="submit" class="btn-modal primary">Save Account</button>
@@ -2257,7 +2433,7 @@
       <form id="formSyncModal" class="form-stack">
         <div class="field">
           <label for="syncUrlInput">Apps Script Web App URL (<code>.../exec</code>)</label>
-          <input type="url" id="syncUrlInput" class="input-control" placeholder="https://script.google.com/macros/s/AKfycbwmTRPj_1YJIP4pzfeol8X0wb71FByYJSXomuH_3GVbMTmqxf1-6_kkbRtRclN-lo3FVw/exec" />
+          <input type="url" id="syncUrlInput" class="input-control" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div class="field">
           <label for="syncSecretInput">Secret Sync Key / PIN</label>
@@ -2506,6 +2682,8 @@
         prefs: {
           lastOutAccountId: "acc_gcash",
           lastInAccountId: "acc_maya",
+          primaryCashAccountId: "",
+          primaryDigitalAccountId: "",
           lastSharedPerson: "",
           savedPartners: []
         }
@@ -2709,6 +2887,10 @@
         const prefs = {
           lastOutAccountId: validIds.has(rawPrefs.lastOutAccountId) ? rawPrefs.lastOutAccountId : defaultEW,
           lastInAccountId: validIds.has(rawPrefs.lastInAccountId) ? rawPrefs.lastInAccountId : fallbackId,
+          primaryCashAccountId: (rawPrefs.primaryCashAccountId && validIds.has(rawPrefs.primaryCashAccountId))
+            ? rawPrefs.primaryCashAccountId : "",
+          primaryDigitalAccountId: (rawPrefs.primaryDigitalAccountId && validIds.has(rawPrefs.primaryDigitalAccountId))
+            ? rawPrefs.primaryDigitalAccountId : "",
           lastSharedPerson: formatPersonDisplay(rawPrefs.lastSharedPerson || ""),
           savedPartners: Array.from(partnerMap.values())
         };
@@ -3237,6 +3419,115 @@
       }
 
       /* ---------------- UI SYNC & RENDERERS ---------------- */
+      function shortWalletLabel(acc) {
+        if (!acc) return "Wallet";
+        if (acc.id === "acc_cash" && acc.name === "Cash Wallet") return "Cash";
+        if (acc.name.includes(" / ")) return acc.name.split(" / ")[0].trim();
+        return acc.name;
+      }
+
+      function resolveQuickWallets(accState) {
+        const list = accState.list || [];
+        const map = accState.map || {};
+
+        let cashAcc = null;
+        const prefCash = db.prefs.primaryCashAccountId && map[db.prefs.primaryCashAccountId];
+        if (prefCash && prefCash.type === "Cash") {
+          cashAcc = prefCash;
+        } else {
+          cashAcc = list.find(a => a.id === "acc_cash" && a.type === "Cash")
+                 || list.find(a => a.type === "Cash")
+                 || null;
+        }
+
+        let digitalAcc = null;
+        const prefDig = db.prefs.primaryDigitalAccountId && map[db.prefs.primaryDigitalAccountId];
+        if (prefDig && (!cashAcc || prefDig.id !== cashAcc.id) && (prefDig.type === "Digital Bank" || prefDig.type === "E-Wallet")) {
+          digitalAcc = prefDig;
+        } else {
+          digitalAcc = list.find(a => a.id === "acc_maya" && a.type === "Digital Bank" && (!cashAcc || a.id !== cashAcc.id))
+                    || list.find(a => a.type === "Digital Bank" && (!cashAcc || a.id !== cashAcc.id))
+                    || list.find(a => a.type === "E-Wallet" && (!cashAcc || a.id !== cashAcc.id))
+                    || null;
+        }
+
+        return { cashAcc, digitalAcc };
+      }
+
+      function syncOutQuickWalletBar(accState) {
+        const outSel = byId("outAccount");
+        const cashBtn = byId("btnQuickCash");
+        const digBtn = byId("btnQuickDigital");
+        const otherWrap = byId("quickOtherWrap");
+        if (!outSel || !cashBtn || !digBtn || !otherWrap) return;
+
+        const { cashAcc, digitalAcc } = resolveQuickWallets(accState);
+        const selectedId = outSel.value;
+        const selectedAcc = accState.map[selectedId] || null;
+
+        if (cashAcc) {
+          const isCash = selectedId === cashAcc.id;
+          cashBtn.classList.remove("hidden");
+          cashBtn.classList.toggle("active", isCash);
+          cashBtn.setAttribute("aria-pressed", String(isCash));
+          cashBtn.setAttribute("data-quick-wallet", cashAcc.id);
+          cashBtn.title = `${cashAcc.name} (${cashAcc.type}) — ${php(cashAcc.balance)}`;
+          byId("qwCashDot").style.background = cashAcc.color;
+          byId("qwCashName").textContent = shortWalletLabel(cashAcc);
+          const balEl = byId("qwCashBal");
+          balEl.textContent = php(cashAcc.balance);
+          balEl.classList.toggle("is-neg", cashAcc.balance < -0.004);
+        } else {
+          cashBtn.classList.add("hidden");
+          cashBtn.setAttribute("data-quick-wallet", "");
+        }
+
+        if (digitalAcc) {
+          const isDig = selectedId === digitalAcc.id;
+          digBtn.classList.remove("hidden");
+          digBtn.classList.toggle("active", isDig);
+          digBtn.setAttribute("aria-pressed", String(isDig));
+          digBtn.setAttribute("data-quick-wallet", digitalAcc.id);
+          digBtn.title = `${digitalAcc.name} (${digitalAcc.type}) — ${php(digitalAcc.balance)}`;
+          byId("qwDigitalDot").style.background = digitalAcc.color;
+          byId("qwDigitalName").textContent = shortWalletLabel(digitalAcc);
+          const balEl = byId("qwDigitalBal");
+          balEl.textContent = php(digitalAcc.balance);
+          balEl.classList.toggle("is-neg", digitalAcc.balance < -0.004);
+        } else {
+          digBtn.classList.add("hidden");
+          digBtn.setAttribute("data-quick-wallet", "");
+        }
+
+        const isOtherActive = Boolean(
+          selectedAcc &&
+          (!cashAcc || selectedAcc.id !== cashAcc.id) &&
+          (!digitalAcc || selectedAcc.id !== digitalAcc.id)
+        );
+        const quickCount = (cashAcc ? 1 : 0) + (digitalAcc ? 1 : 0);
+        const otherCount = Math.max(0, accState.list.length - quickCount);
+
+        otherWrap.classList.toggle("active", isOtherActive);
+        const otherDot = byId("qwOtherDot");
+        const otherName = byId("qwOtherName");
+        const otherBal = byId("qwOtherBal");
+
+        if (isOtherActive && selectedAcc) {
+          otherDot.classList.remove("hidden");
+          otherDot.style.background = selectedAcc.color;
+          otherName.textContent = shortWalletLabel(selectedAcc);
+          otherBal.textContent = php(selectedAcc.balance);
+          otherBal.classList.toggle("is-neg", selectedAcc.balance < -0.004);
+          otherWrap.title = `${selectedAcc.name} (${selectedAcc.type}) — ${php(selectedAcc.balance)}`;
+        } else {
+          otherDot.classList.add("hidden");
+          otherName.textContent = "Other";
+          otherBal.textContent = otherCount > 0 ? `${otherCount} more` : "All wallets";
+          otherBal.classList.remove("is-neg");
+          otherWrap.title = "Choose another wallet";
+        }
+      }
+
       function syncAccountDropdowns(accState) {
         const opts = accState.list.map(a =>
           `<option value="${esc(a.id)}">${esc(a.name)} (${esc(a.type)}) — ${php(a.balance)}</option>`
@@ -3272,6 +3563,7 @@
           ui.txAccFilter = txAccEl.value;
         }
 
+        syncOutQuickWalletBar(accState);
         checkWarnings(accState);
       }
 
@@ -3524,11 +3816,13 @@
         const filtered = accState.list.filter(a => ui.accTypeFilter === "all" || a.type === ui.accTypeFilter);
         const grid = byId("accountsGrid");
 
+        const { cashAcc: quickCash, digitalAcc: quickDig } = resolveQuickWallets(accState);
         if (!filtered.length) {
           grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No accounts in this type filter. Click "+ Add Account" to create one.</div>`;
         } else {
           grid.innerHTML = filtered.map(a => {
             const initials = a.name.trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "W";
+            const isPinnedQuick = (quickCash && quickCash.id === a.id) || (quickDig && quickDig.id === a.id);
             return `
               <div class="wallet-card">
                 <div class="wallet-bar" style="background:${esc(a.color)}"></div>
@@ -3537,7 +3831,7 @@
                     <div class="wallet-avatar" style="background:${esc(a.color)}">${esc(initials)}</div>
                     <div>
                       <div class="wallet-name">${esc(a.name)}</div>
-                      <span class="wallet-type">${esc(a.type)}</span>
+                      <span class="wallet-type">${esc(a.type)}</span>${isPinnedQuick ? `<span class="wallet-quick-badge" title="Pinned to Money Out 1-Tap Quick Wallet Bar">⚡ 1-Tap</span>` : ""}
                     </div>
                   </div>
                   <div class="wallet-bal-box" style="margin-top:12px;">
@@ -4048,6 +4342,23 @@
         ).join("");
       }
 
+      function syncAccountModalPinUI(type) {
+        const row = byId("accPinPrimaryRow");
+        if (!row) return;
+        if (type === "Cash") {
+          row.classList.remove("hidden");
+          byId("accPinPrimaryTitle").textContent = "⚡ Set as Primary 1-Tap Cash Wallet";
+          byId("accPinPrimarySub").textContent = "Assigned to the Cash pill in Money Out";
+        } else if (type === "Digital Bank" || type === "E-Wallet") {
+          row.classList.remove("hidden");
+          byId("accPinPrimaryTitle").textContent = "⚡ Set as Primary 1-Tap Digital Wallet";
+          byId("accPinPrimarySub").textContent = "Assigned to the Digital pill in Money Out";
+        } else {
+          row.classList.add("hidden");
+          byId("accPinPrimary").checked = false;
+        }
+      }
+
       function openAccountModal(editAcc) {
         if (editAcc) {
           byId("accountModalTitle").textContent = "Edit Account";
@@ -4063,6 +4374,17 @@
           byId("accType").value = "Digital Bank";
           byId("accStartBal").value = "0";
           ui.swatch = SWATCHES[1];
+        }
+        const { cashAcc, digitalAcc } = resolveQuickWallets(computeAccounts());
+        const curType = byId("accType").value;
+        syncAccountModalPinUI(curType);
+        if (editAcc) {
+          byId("accPinPrimary").checked = Boolean(
+            (curType === "Cash" && cashAcc && cashAcc.id === editAcc.id) ||
+            ((curType === "Digital Bank" || curType === "E-Wallet") && digitalAcc && digitalAcc.id === editAcc.id)
+          );
+        } else {
+          byId("accPinPrimary").checked = false;
         }
         renderSwatches();
         byId("accountModal").classList.remove("hidden");
@@ -4198,10 +4520,16 @@
           const el = byId(id);
           if (!el) return;
           el.addEventListener("input", () => {
-            checkWarnings(computeAccounts());
+            const accState = computeAccounts();
+            if (id === "outAccount") syncOutQuickWalletBar(accState);
+            checkWarnings(accState);
             if (id === "outAmount") updateSharedPreview();
           });
-          el.addEventListener("change", () => checkWarnings(computeAccounts()));
+          el.addEventListener("change", () => {
+            const accState = computeAccounts();
+            if (id === "outAccount") syncOutQuickWalletBar(accState);
+            checkWarnings(accState);
+          });
         });
 
         ["sharedPersonInput", "sharedMyPct", "sharedMyAmt"].forEach(id => {
@@ -4374,14 +4702,17 @@
         // Account Modal
         byId("btnOpenAddAccount").addEventListener("click", () => openAccountModal(null));
         byId("btnCloseAccountModal").addEventListener("click", () => byId("accountModal").classList.add("hidden"));
+        byId("accType").addEventListener("change", e => syncAccountModalPinUI(e.target.value));
         byId("formAccountModal").addEventListener("submit", e => {
           e.preventDefault();
           const editId = byId("accEditId").value;
           const name = byId("accName").value.trim();
           const type = byId("accType").value;
           const startingBalance = round2(parseFloat(byId("accStartBal").value) || 0);
+          const pinQuick = byId("accPinPrimary").checked;
           if (!name) return toast("Account name is required.", true);
 
+          let savedId = editId;
           if (editId) {
             const target = db.accounts.find(a => a.id === editId);
             if (target) {
@@ -4392,9 +4723,24 @@
             }
             toast("Account updated.");
           } else {
-            db.accounts.push({ id: uid("acc"), name, type, startingBalance, color: ui.swatch });
+            savedId = uid("acc");
+            db.accounts.push({ id: savedId, name, type, startingBalance, color: ui.swatch });
             toast("Account created.");
           }
+
+          if (type === "Cash") {
+            if (pinQuick) db.prefs.primaryCashAccountId = savedId;
+            else if (editId && db.prefs.primaryCashAccountId === editId) db.prefs.primaryCashAccountId = "";
+            if (editId && db.prefs.primaryDigitalAccountId === editId) db.prefs.primaryDigitalAccountId = "";
+          } else if (type === "Digital Bank" || type === "E-Wallet") {
+            if (pinQuick) db.prefs.primaryDigitalAccountId = savedId;
+            else if (editId && db.prefs.primaryDigitalAccountId === editId) db.prefs.primaryDigitalAccountId = "";
+            if (editId && db.prefs.primaryCashAccountId === editId) db.prefs.primaryCashAccountId = "";
+          } else if (editId) {
+            if (db.prefs.primaryCashAccountId === editId) db.prefs.primaryCashAccountId = "";
+            if (db.prefs.primaryDigitalAccountId === editId) db.prefs.primaryDigitalAccountId = "";
+          }
+
           saveDB();
           byId("accountModal").classList.add("hidden");
           renderAll();
@@ -4458,6 +4804,18 @@
         document.addEventListener("click", e => {
           const navBtn = e.target.closest("[data-nav-view]");
           if (navBtn) return setView(navBtn.getAttribute("data-nav-view"));
+
+          // 1-Tap Quick Wallet Switcher Pill (Cash / Primary Digital Bank)
+          const quickWalletBtn = e.target.closest("[data-quick-wallet]");
+          if (quickWalletBtn) {
+            const wId = quickWalletBtn.getAttribute("data-quick-wallet");
+            const outSel = byId("outAccount");
+            if (wId && outSel && outSel.value !== wId) {
+              outSel.value = wId;
+              outSel.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+            return;
+          }
 
           // 1-Tap Sub-Category Pill (auto-selects matching 50/25/15/10 bucket)
           const subcatBtn = e.target.closest("[data-pick-subcat]");
@@ -4666,6 +5024,10 @@
               db.transactions.forEach(t => {
                 if (t.shared && t.shared.settledAccountId === id) t.shared.settledAccountId = fallback;
               });
+              if (db.prefs.lastOutAccountId === id) db.prefs.lastOutAccountId = fallback;
+              if (db.prefs.lastInAccountId === id) db.prefs.lastInAccountId = fallback;
+              if (db.prefs.primaryCashAccountId === id) db.prefs.primaryCashAccountId = "";
+              if (db.prefs.primaryDigitalAccountId === id) db.prefs.primaryDigitalAccountId = "";
               saveDB();
               renderAll();
               toast("Account deleted.");
